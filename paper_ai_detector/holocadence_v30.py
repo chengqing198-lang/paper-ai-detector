@@ -1,4 +1,4 @@
-"""HoloCadence-1D v3.0 (PIVOT-GO) Lexicon-Blind Symbolic-Spectral & Haar Wavelet Hybrid Localizer.
+"""HoloCadence-1D Lexicon-Blind Symbolic-Spectral & Multi-Peak Haar Wavelet Hybrid Localizer.
 
 100% Open-Class Content-Lexicon Blind:
   - Zero open-class content nouns, verbs, adjectives, or buzzword bags.
@@ -243,10 +243,36 @@ def encode_sentence_sequence(sentences: list[str]) -> tuple[np.ndarray, np.ndarr
     return sym, scal, msk
 
 
-def encode_sentence_horizon(sentences: list[str], upsample_short: bool = False) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+def _reflect_horizon_indices(n: int, target: int = MAX_SENTS_FT) -> list[int]:
+    """Non-cyclic palindrome edge-mirror indices of length `target` over `0..n-1`.
+
+    Guarantees |idx[t+1] - idx[t]| <= 1 everywhere (zero wrap-around boundary jump)
+    and uniform per-sentence representation weight across short paragraph horizons.
+    """
+    if n <= 0:
+        return []
+    if n == 1:
+        return [0] * target
+    cycle = list(range(n)) + list(range(n - 1, -1, -1))  # length 2*n, uniform 2x weight
+    reps = (target + len(cycle) - 1) // len(cycle)
+    return (cycle * reps)[:target]
+
+
+def encode_sentence_horizon(
+    sentences: list[str],
+    upsample_short: bool = False,
+    pad_mode: str = "linspace",
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Encode sentences into fixed W=48 horizon tensors (sym[48,48], scal[48,12], msk[48])."""
-    if len(sentences) > MAX_SENTS_FT or (upsample_short and 0 < len(sentences) < MAX_SENTS_FT):
-        idxs = np.linspace(0, len(sentences) - 1, MAX_SENTS_FT, dtype=int).tolist()
+    n = len(sentences)
+    if n > MAX_SENTS_FT:
+        idxs = np.linspace(0, n - 1, MAX_SENTS_FT, dtype=int).tolist()
+        selected = [sentences[i] for i in idxs]
+    elif upsample_short and 0 < n < MAX_SENTS_FT:
+        if pad_mode == "reflect":
+            idxs = _reflect_horizon_indices(n, MAX_SENTS_FT)
+        else:
+            idxs = np.linspace(0, n - 1, MAX_SENTS_FT, dtype=int).tolist()
         selected = [sentences[i] for i in idxs]
     else:
         selected = sentences[:MAX_SENTS_FT]
@@ -260,7 +286,7 @@ def encode_sentence_horizon(sentences: list[str], upsample_short: bool = False) 
 
 
 class HoloCadenceV30Net(nn.Module):
-    """Production HoloCadence-1D v3.0 (PIVOT-GO) network."""
+    """Production HoloCadence-1D symbolic-spectral & Haar wavelet network."""
 
     def __init__(self) -> None:
         super().__init__()
@@ -413,11 +439,20 @@ class HoloCadenceV30Runtime:
         return V30_GENRE_CONFORMAL_THRESHOLDS.get(genre, V30_GENRE_CONFORMAL_THRESHOLDS["Empirical_Research"])
 
     @torch.no_grad()
-    def score_windows(self, sentences: list[str], starts: list[int], width: int) -> list[float]:
+    def score_windows(
+        self,
+        sentences: list[str],
+        starts: list[int],
+        width: int,
+        pad_mode: str = "linspace",
+    ) -> list[float]:
         """Batch-evaluate Nyquist-48 resampled sliding windows and return P(PureLLM) per window."""
         if not starts or len(sentences) < 4:
             return []
-        batch = [encode_sentence_horizon(sentences[st : st + width], upsample_short=True) for st in starts]
+        batch = [
+            encode_sentence_horizon(sentences[st : st + width], upsample_short=True, pad_mode=pad_mode)
+            for st in starts
+        ]
         sym_t = torch.from_numpy(np.stack([b[0] for b in batch], axis=0))
         scal_t = torch.from_numpy(np.stack([b[1] for b in batch], axis=0))
         msk_t = torch.from_numpy(np.stack([b[2] for b in batch], axis=0))
@@ -425,8 +460,37 @@ class HoloCadenceV30Runtime:
         probs = F.softmax(logits, dim=-1).numpy()
         return [float(p) for p in probs[:, 2]]
 
-    def diagnostics(self, rows: list) -> tuple[dict | None, list[dict]]:
-        """100% Native HoloCadence-1D v3.0 Haar Wavelet Switch Localization + 32-Step Midpoint 15-Channel IG."""
+    @torch.no_grad()
+    def score_nonhuman_blocks(
+        self,
+        blocks: list[list[str]],
+        pad_mode: str = "reflect",
+    ) -> list[dict]:
+        """Batch-evaluate arbitrary sentence blocks using mirror-reflected W=48 horizons for p_nonhuman = 1 - P(Human)."""
+        if not blocks:
+            return []
+        batch = [encode_sentence_horizon(blk, upsample_short=True, pad_mode=pad_mode) for blk in blocks]
+        sym_t = torch.from_numpy(np.stack([b[0] for b in batch], axis=0))
+        scal_t = torch.from_numpy(np.stack([b[1] for b in batch], axis=0))
+        msk_t = torch.from_numpy(np.stack([b[2] for b in batch], axis=0))
+        logits, _, _ = self.net(sym_t, scal_t, msk_t)
+        probs = F.softmax(logits, dim=-1).numpy()
+        return [
+            {
+                "nonhuman_prob": float(1.0 - pr[0]),
+                "hybrid_prob": float(pr[1]),
+                "pure_llm_prob": float(pr[2]),
+            }
+            for pr in probs
+        ]
+
+    def diagnostics(
+        self,
+        rows: list,
+        para_fused_scores: list[float] | None = None,
+        nms_min_dist: int = 4,
+    ) -> tuple[dict | None, list[dict]]:
+        """100% Native HoloCadence-1D Haar + Multi-Peak Top-K NMS Switch Localization & 32-Step Midpoint 15-Channel IG."""
         n = len(rows)
         if n < 4:
             return None, []
@@ -463,7 +527,7 @@ class HoloCadenceV30Runtime:
             hi = (n - 2) if n >= 8 else (n - 1)
             k_haar = max(1, min(n - 1, lo + int(np.argmax(haar_curve[lo:hi])) + 1))
 
-            # Combine Haar wavelet changepoint flux + multivariate CUSUM for primary hybrid boundary
+            # Combine Haar wavelet changepoint flux + multivariate CUSUM for primary single-boundary hybrid readout
             cusum_centered = states_nd - states_nd.mean(axis=0, keepdims=True)
             csum = np.cumsum(cusum_centered, axis=0)[:-1]
             ks = np.arange(1, n, dtype=np.float64)[:, None]
@@ -473,6 +537,47 @@ class HoloCadenceV30Runtime:
             joint_curve = 0.60 * h_norm + 0.40 * c_norm
             k_hybrid = max(1, min(n - 1, lo + int(np.argmax(joint_curve[lo:hi])) + 1))
 
+            # Multi-peak Joint Haar Wavelet + Paragraph-Fused Posterior First-Difference Top-K NMS (min_dist >= 4 sents)
+            raw_jump = np.zeros(max(1, n - 1), dtype=np.float64)
+            if para_fused_scores is not None and len(para_fused_scores) == n:
+                s_arr = np.asarray(para_fused_scores, dtype=np.float64)
+                for k_b in range(1, n):
+                    h_w = min(3, k_b, n - k_b)
+                    local_diff = abs(float(s_arr[k_b] - s_arr[k_b - 1]))
+                    win_diff = abs(float(s_arr[k_b : k_b + h_w].mean() - s_arr[k_b - h_w : k_b].mean()))
+                    raw_jump[k_b - 1] = 0.55 * local_diff + 0.45 * win_diff
+                if float(s_arr.max() - s_arr.min()) >= 0.08 and float(raw_jump.max()) > 1e-6:
+                    g_norm = raw_jump / max(float(raw_jump.max()), 1e-6)
+                    nms_curve = 0.50 * h_norm + 0.50 * g_norm
+                else:
+                    nms_curve = h_norm.copy()
+            else:
+                nms_curve = h_norm.copy()
+
+            interior_slice = nms_curve[lo:hi]
+            if len(interior_slice) > 0:
+                prom_thr = max(0.45, float(np.median(interior_slice) + 0.65 * np.std(interior_slice)))
+            else:
+                prom_thr = 0.45
+            cand_indices = []
+            for idx_c in range(lo, hi):
+                val = float(nms_curve[idx_c])
+                left_ok = idx_c == 0 or val >= float(nms_curve[idx_c - 1]) - 1e-9
+                right_ok = idx_c == len(nms_curve) - 1 or val >= float(nms_curve[idx_c + 1]) - 1e-9
+                if left_ok and right_ok and val >= prom_thr:
+                    cand_indices.append(idx_c)
+            cand_indices.sort(key=lambda ix_c: -float(nms_curve[ix_c]))
+            max_peaks = max(1, min(8, n // max(4, nms_min_dist + 1)))
+            selected_ks: list[int] = []
+            for ix_c in cand_indices:
+                k_cand = ix_c + 1
+                if all(abs(k_cand - prev_k) >= nms_min_dist for prev_k in selected_ks):
+                    selected_ks.append(k_cand)
+                    if len(selected_ks) >= max_peaks:
+                        break
+            if not selected_ks:
+                selected_ks = [max(1, min(n - 1, lo + int(np.argmax(nms_curve[lo:hi])) + 1))]
+
         def _mk_point(after_k: int) -> dict:
             return dict(
                 normalized_location=round(after_k / float(n), 6),
@@ -481,11 +586,28 @@ class HoloCadenceV30Runtime:
                 after_text=rows[after_k].text,
             )
 
+        multi_peaks = []
+        for rank_i, k_pk in enumerate(selected_ks, start=1):
+            multi_peaks.append(
+                dict(
+                    rank=rank_i,
+                    normalized_location=round(k_pk / float(n), 6),
+                    after_sentence=int(k_pk),
+                    boundary_score=round(float(nms_curve[k_pk - 1]), 6),
+                    haar_flux=round(float(haar_curve[k_pk - 1]), 6),
+                    posterior_jump=round(float(raw_jump[k_pk - 1]), 6),
+                    before_text=rows[k_pk - 1].text,
+                    after_text=rows[k_pk].text,
+                )
+            )
+        multi_peaks.sort(key=lambda item: item["after_sentence"])
+
         switches = {
             "haar": _mk_point(k_haar),
             "cusum": _mk_point(k_cusum),
             "block": _mk_point(k_block),
             "hybrid": _mk_point(k_hybrid),
+            "multi_peak_nms": multi_peaks,
             "delta_l1": [round(float(d), 6) for d in deltas],
             "haar_peak_flux": round(float(haar_curve[k_haar - 1]), 6),
         }

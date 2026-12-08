@@ -67,6 +67,9 @@ def chart(loc):
     parts.append(f'<polyline points="{path}" fill="none" stroke="#1F3A73" stroke-width="2.6"/>')
     switches = loc.get("switch_points") or {}
     primary_sw = (switches.get("haar") or switches.get("hybrid") or {}).get("after_sentence")
+    multi_pks = [pt["after_sentence"] for pt in (switches.get("multi_peak_nms") or []) if pt.get("after_sentence") != primary_sw]
+    for m_sw in multi_pks[:6]:
+        parts.append(f'<path d="M{x(m_sw + 0.5):.2f} 26V200" stroke="#C85A17" stroke-width="1.3" stroke-dasharray="4 3" opacity="0.72"/>')
     if primary_sw is not None:
         parts.append(
             f'<path d="M{x(primary_sw + 0.5):.2f} 19V200" stroke="#C85A17" stroke-width="2.1"/>'
@@ -179,13 +182,26 @@ def report_html(result, known_source=None):
     )
 
     sw_keys = [m for m in ("haar", "hybrid", "cusum", "block") if switches and isinstance(switches.get(m), dict)]
+    nms_list = (switches or {}).get("multi_peak_nms") or []
+    nms_html = (
+        "<p><strong>MULTI-PEAK NMS (Haar + Posterior-Gradient, &Delta;k &ge; 4 sentences):</strong><br>"
+        + "<br>".join(
+            f'&bull; Peak #{pt["rank"]} after sentence {pt["after_sentence"]} (score {pt["boundary_score"]:.2f}, &Delta;p {pt["posterior_jump"]:.2f}): '
+            f'{esc(pt["before_text"])} <b>│</b> {esc(pt["after_text"])}'
+            for pt in nms_list
+        )
+        + "</p>"
+        if nms_list
+        else ""
+    )
     contexts = (
-        "".join(
+        nms_html
+        + "".join(
             f'<p><strong>{m.upper()} · after sentence {switches[m]["after_sentence"]}</strong><br>'
             f'{esc(switches[m]["before_text"])} <b>│</b> {esc(switches[m]["after_text"])}</p>'
             for m in sw_keys
         )
-        if sw_keys
+        if (sw_keys or nms_html)
         else "Insufficient length."
     )
 

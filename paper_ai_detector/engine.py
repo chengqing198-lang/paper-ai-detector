@@ -26,7 +26,7 @@ from artifacts.prose_shield.dual_scale import scalar_logits, sequence_inputs
 from artifacts.prose_shield.model_runtime import ADVICE, _dual_scores, _restore, _sequence_model
 from artifacts.prose_shield.network import ProseShieldHardenedNet
 
-PRESETS = {"floor": (6, 2), "fine": (10, 3), "min_reliable": (16, 4), "section": (24, 6)}
+PRESETS = {"paragraph_adaptive": (6, 2), "floor": (6, 2), "fine": (10, 3), "min_reliable": (16, 4), "section": (24, 6)}
 DOMAINS = ("EcoEnv", "BioMed", "PhysEng", "CompAI", "EarthHydro", "EconSoc")
 ENGINE_MODES = ("v30", "v30_fusion", "v23", "v22")
 GENRES = GENRE_CHOICES
@@ -181,6 +181,7 @@ class Detector:
                 peak_ai_prob=None,
                 mean_ai_prob=None,
                 v30_peak_prob=None,
+                para_fused_nonhuman_prob=None,
                 risk_tier=SHORT,
                 structural_driver=None,
                 covering_windows=0,
@@ -196,6 +197,7 @@ class Detector:
             audited_prefix_auc=self.audited_auc.get(w),
             sentences=results,
             windows=[],
+            paragraphs=[],
             segments=[],
             threshold_1pct_fpr=None,
             threshold_5pct_fpr=None,
@@ -212,7 +214,65 @@ class Detector:
             starts.append(n - w)
 
         row_texts = [r.text for r in rows]
-        v30_win_probs = self.v30.score_windows(row_texts, starts, w) if use_pure_v30 else [None] * len(starts)
+        win_pad = "reflect" if mode == "paragraph_adaptive" else "linspace"
+        v30_win_probs = (
+            self.v30.score_windows(row_texts, starts, w, pad_mode=win_pad)
+            if use_pure_v30
+            else [None] * len(starts)
+        )
+
+        if use_pure_v30:
+            para_spans: list[list[int]] = []
+            para_blocks: list[list[str]] = []
+            for _, g_iter in groupby(range(n), lambda ix_p: (rows[ix_p].section, rows[ix_p].paragraph_idx)):
+                ix_list = list(g_iter)
+                para_spans.append(ix_list)
+                if len(ix_list) >= 2:
+                    para_blocks.append([row_texts[j] for j in ix_list])
+                else:
+                    c_lo = max(0, ix_list[0] - 2)
+                    c_hi = min(n, ix_list[0] + 3)
+                    para_blocks.append(row_texts[c_lo:c_hi])
+            para_scores = self.v30.score_nonhuman_blocks(para_blocks, pad_mode="reflect")
+
+            w_p = min(6, n)
+            s1_blocks = [row_texts[st_i : st_i + w_p] for st_i in range(0, n - w_p + 1)]
+            s1_scores = self.v30.score_nonhuman_blocks(s1_blocks, pad_mode="reflect")
+            g_ker = np.exp(-0.5 * ((np.arange(w_p) - (w_p - 1) / 2.0) / max(1.0, w_p / 3.0)) ** 2)
+            loc_sum = np.zeros(n, dtype=np.float64)
+            loc_wt = np.zeros(n, dtype=np.float64)
+            for st_i, sc_d in enumerate(s1_scores):
+                loc_sum[st_i : st_i + w_p] += g_ker * sc_d["nonhuman_prob"]
+                loc_wt[st_i : st_i + w_p] += g_ker
+            loc_nonhum = loc_sum / np.maximum(loc_wt, 1e-8)
+
+            para_sent = np.zeros(n, dtype=np.float64)
+            for ix_list, p_sc in zip(para_spans, para_scores):
+                for j in ix_list:
+                    para_sent[j] = p_sc["nonhuman_prob"]
+            para_fused = 0.55 * loc_nonhum + 0.45 * para_sent
+            for j in range(n):
+                results[j]["para_fused_nonhuman_prob"] = round(float(para_fused[j]), 6)
+
+            p_hi, p_el = v30_window_thresholds(6)
+            for p_ord, (ix_list, p_sc) in enumerate(zip(para_spans, para_scores), start=1):
+                f_idx, l_idx = ix_list[0], ix_list[-1]
+                mean_fused = float(np.mean(para_fused[ix_list]))
+                out["paragraphs"].append(
+                    dict(
+                        paragraph_order=p_ord,
+                        paragraph_idx=rows[f_idx].paragraph_idx,
+                        section=rows[f_idx].section,
+                        sent_start=f_idx + 1,
+                        sent_end=l_idx + 1,
+                        n_sentences=len(ix_list),
+                        nonhuman_prob=round(p_sc["nonhuman_prob"], 6),
+                        pure_llm_prob=round(p_sc["pure_llm_prob"], 6),
+                        hybrid_prob=round(p_sc["hybrid_prob"], 6),
+                        fused_nonhuman_prob=round(mean_fused, 6),
+                        risk_tier=tier(p_sc["pure_llm_prob"], p_hi, p_el),
+                    )
+                )
 
         sums = np.zeros(n)
         for idx_w, i in enumerate(starts):
@@ -414,7 +474,11 @@ class Detector:
 
         win_v30_for_doc = (
             [win["v30_window_prob"] for win in localization["windows"] if win["v30_window_prob"] is not None]
-            if engine_mode in ("v30", "v30_fusion") and localization["windows"]
+            if engine_mode in ("v30", "v30_fusion")
+            and w == 16
+            and s == 4
+            and window_mode != "paragraph_adaptive"
+            and localization["windows"]
             else None
         )
         v30_res = (
@@ -573,11 +637,13 @@ class Detector:
             )
 
         # Attribution & switch-point localization:
-        # Native 15-channel content-lexicon-blind IG + Haar wavelet switch in v30/v30_fusion/v23; legacy v2.2 IG ONLY in v22 mode!
+        # Native 15-channel content-lexicon-blind IG + Haar + Multi-Peak Top-K NMS switch in v30/v30_fusion/v23; legacy v2.2 IG ONLY in v22 mode!
         if engine_mode == "v22":
             switches, ig = self.diagnostics_v22(active_rows, active_descs, active_groups)
         else:
-            switches, ig = self.v30.diagnostics(active_rows)
+            pf_list = [r.get("para_fused_nonhuman_prob") for r in localization["sentences"]]
+            pf_arg = pf_list if (pf_list and all(v is not None for v in pf_list)) else None
+            switches, ig = self.v30.diagnostics(active_rows, para_fused_scores=pf_arg)
 
         localization.update(section_scores=sections, switch_points=switches, integrated_gradients_top5=ig)
         return dict(

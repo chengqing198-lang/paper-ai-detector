@@ -40,7 +40,7 @@ PAGE = (
 <div><label for="discipline">Discipline Corridor</label><select id="discipline">"""
     + "".join("<option" + (" selected" if d == "CompAI" else "") + ">" + d + "</option>" for d in DOMAINS)
     + """</select></div>
-<div><label for="mode">Localization Window</label><select id="mode"><option value="floor">6 sentences · floor</option><option value="fine">10 sentences · fine</option>
+<div><label for="mode">Localization Window</label><select id="mode"><option value="paragraph_adaptive">6 sentences · paragraph adaptive (multi-peak)</option><option value="floor">6 sentences · floor</option><option value="fine">10 sentences · fine</option>
 <option value="min_reliable" selected>16 sentences · minimum reliable</option><option value="section">24 sentences · section</option></select></div>
 </div>
 <label class="checkline" for="lexical_addon"><input type="checkbox" id="lexical_addon"> Mount Lexical Bag-of-Words Add-on (RLHF Buzzwords &amp; Formulaic Template Phrases — off by default)</label>

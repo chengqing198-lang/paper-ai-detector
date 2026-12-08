@@ -17,7 +17,7 @@ from . import ROOT, __version__
 
 VERSIONS = ("2024-11-05", "2025-03-26", "2025-06-18")
 DISCIPLINES = ("EcoEnv", "BioMed", "PhysEng", "CompAI", "EarthHydro", "EconSoc")
-WINDOW_MODES = ("floor", "fine", "min_reliable", "section")
+WINDOW_MODES = ("paragraph_adaptive", "floor", "fine", "min_reliable", "section")
 ENGINE_MODES = ("v30", "v30_fusion", "v23", "v22")
 GENRES = (
     "auto",
@@ -71,7 +71,7 @@ SCAN_OPTIONS = {
     "window_mode": choice(
         WINDOW_MODES,
         "min_reliable",
-        "Sliding-window localization preset: floor (6/2), fine (10/3), min_reliable (16/4), or section (24/6).",
+        "Sliding-window localization preset: paragraph_adaptive (6/2 mirror-reflected paragraph-scale + multi-peak NMS), floor (6/2), fine (10/3), min_reliable (16/4), or section (24/6).",
     ),
     "window_sents": integer(4, "Optional custom sliding-window width in sentences (>= 4), overriding window_mode width."),
     "stride": integer(1, "Optional custom sliding-window stride in sentences (1..window_sents)."),
@@ -313,12 +313,17 @@ def scan_paper(args, scan_paper_input, report_html, high_tier):
             "n_high_risk_segments": sum(segment["risk_tier"] == high_tier for segment in segments),
         },
         "flagged_segments": segments[: args["max_segments"]],
+        "paragraph_scores": loc.get("paragraphs", []),
         "section_scores": loc["section_scores"],
         "switch_points_summary": {
             key: selected(point, ("normalized_location", "after_sentence"))
             for key, point in (switches or {}).items()
             if isinstance(point, dict) and "after_sentence" in point
         },
+        "switch_points_multi": [
+            selected(pt, ("rank", "normalized_location", "after_sentence", "boundary_score", "haar_flux", "posterior_jump"))
+            for pt in ((switches or {}).get("multi_peak_nms") or [])
+        ],
         "integrated_gradients_top5": loc["integrated_gradients_top5"],
         "saved_files": {},
         "interpretation_note": INTERPRETATION,
@@ -362,6 +367,11 @@ def localize_paper(args, scan_paper_input, report_html, high_tier):
         "rhythm_alerts": alerts,
         "n_matching_segments": len(matches),
         "flagged_segments": segments,
+        "paragraph_scores": loc.get("paragraphs", []),
+        "switch_points_multi": [
+            selected(pt, ("rank", "normalized_location", "after_sentence", "boundary_score", "haar_flux", "posterior_jump"))
+            for pt in ((loc.get("switch_points") or {}).get("multi_peak_nms") or [])
+        ],
         "ig_top5_sentences": top,
         "saved_html": write_output(html, report_html(result)) if html is not None else None,
         "interpretation_note": INTERPRETATION,
