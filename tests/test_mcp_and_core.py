@@ -108,7 +108,7 @@ class PortableReleaseV200Tests(unittest.TestCase):
 
     def test_v22_exact_backward_parity(self):
         res = scan(read_document(PARITY), discipline="CompAI", window_mode="min_reliable", engine_mode="v22")
-        self.assertEqual(res["version"], "2.0.0")
+        self.assertEqual(res["version"], "2.1.0")
         self.assertEqual(res["model"], "ProseShield v2.2")
         self.assertEqual(res["document_level"]["routed_ai_prob"], 0.7989975984226928)
         self.assertEqual(res["document_level"]["generation_scores"]["v22_routed_prob"], 0.7989975984226928)
@@ -424,13 +424,14 @@ class PortableReleaseV200Tests(unittest.TestCase):
                 self.assertEqual(resp.status, 200)
                 health = json.loads(resp.read().decode("utf-8"))
                 self.assertEqual(health["status"], "ok")
-                self.assertEqual(health["version"], "2.0.0")
+                self.assertEqual(health["version"], "2.1.0")
                 self.assertEqual(health["default_engine"], "v30")
 
             body = json.dumps({
                 "text": REVISED,
                 "engine_mode": "v30",
                 "genre": "auto",
+                "window_mode": "paragraph_adaptive",
                 "lexical_addon": True,
                 "filename": "unused.txt",
                 "file_base64": "",
@@ -441,10 +442,91 @@ class PortableReleaseV200Tests(unittest.TestCase):
                 data = json.loads(resp.read().decode("utf-8"))
                 self.assertEqual(data["result"]["document_level"]["status"], "OK")
                 self.assertTrue(data["result"]["document_level"]["lexical_addon"]["mounted"])
+                self.assertEqual(data["result"]["segment_localization"]["window_mode"], "paragraph_adaptive")
                 self.assertIn("<svg", data["html"])
         finally:
             server.shutdown()
             server.server_close()
+
+    def test_v210_reflect_padding_paragraph_adaptive_and_multipeak_nms(self):
+        from paper_ai_detector.holocadence_v30 import _reflect_horizon_indices
+
+        for k_len in (2, 4, 5, 6, 7, 11):
+            idxs = _reflect_horizon_indices(k_len, 48)
+            self.assertEqual(len(idxs), 48)
+            self.assertTrue(all(0 <= ix < k_len for ix in idxs))
+            # Zero cyclic wrap-around boundary jump: adjacent indices differ by at most 1
+            self.assertTrue(all(abs(idxs[t + 1] - idxs[t]) <= 1 for t in range(47)))
+
+        # Construct a dispersed 2-island hybrid manuscript:
+        # Para 1 (Human, 5 sents) -> Para 2 (Stealth LLM Island 1, 6 sents) ->
+        # Para 3 (Human, 5 sents) -> Para 4 (Stealth LLM Island 2, 6 sents) -> Para 5 (Human, 5 sents)
+        h_p1 = (
+            "Sixteen headwater gauges failed during the January freeze. "
+            "Technicians recalibrated fourteen loggers against manual staff-plate readings at dawn. "
+            "Baseflow recession slowed immediately after snowmelt. "
+            "Discharge dropped from 4.8 to 1.1 cubic meters per second over nine dry days. "
+            "Gravel fractions exceeded sixty percent in the upper terrace."
+        )
+        ai_p2 = (
+            "The integrated observational architecture establishes a coherent methodology for characterizing the dominant mechanisms "
+            "that govern hydrological variability across heterogeneous watershed environments and seasonal regimes. "
+            "The resulting empirical evaluation demonstrates a consistent relationship between structural landscape attributes "
+            "and functional transport dynamics across multiple spatial scales of operational management. "
+            "The systematic comparison of regional monitoring networks indicates that coordinated parameter estimation "
+            "improves predictive reliability across diverse environmental settings and long-term planning horizons. "
+            "The analytical synthesis confirms that standardized calibration protocols enhance cross-regional comparability "
+            "throughout multi-scale hydrological assessment frameworks and institutional monitoring programs. "
+            "The comprehensive evaluation of catchment response trajectories illustrates the operational value of harmonized "
+            "parameterization strategies across contrasting physiographic provinces and climatic gradients. "
+            "The methodological framework provides a robust basis for reconciling local measurement heterogeneity "
+            "with regional forecasting objectives across complex environmental management systems."
+        )
+        h_p3 = (
+            "We digested dried leaf litter in nitric acid at 185 degrees Celsius for forty minutes. "
+            "Blank vessels yielded less than 0.02 micrograms per liter of dissolved cadmium. "
+            "Triplicate standards bracketed every twelfth run on the quadrupole spectrometer. "
+            "Core samples came from twelve riparian plots along the slate ridge. "
+            "Soil water above the clay pan freshened within two days after storm onset."
+        )
+        ai_p4 = ai_p2
+        h_p5 = (
+            "Tile drains short-circuit riparian uptake during autumn storms. "
+            "Removing broken risers in two pilot ditches cut peak nitrate loads by thirty-eight percent. "
+            "Water tables in adjacent winter wheat fields stayed below root depth during wet spring months. "
+            "Longer tracer tests remain necessary in the fractured slate unit. "
+            "Bedrock residence times likely exceed four years based on tritium decay."
+        )
+        ms_disp = Manuscript(
+            "Dispersed_Two_Island_Hybrid",
+            [Section("Results", [h_p1, ai_p2, h_p3, ai_p4, h_p5])],
+        )
+        res_min = scan(ms_disp, discipline="EarthHydro", window_mode="min_reliable", engine_mode="v30")
+        res_para = scan(ms_disp, discipline="EarthHydro", window_mode="paragraph_adaptive", engine_mode="v30")
+        res_sec = scan(ms_disp, discipline="EarthHydro", window_mode="section", engine_mode="v30")
+
+        # Document-level conformal verdict & probability must be 100% invariant to localization window_mode
+        self.assertEqual(res_min["document_level"]["routed_ai_prob"], res_para["document_level"]["routed_ai_prob"])
+        self.assertEqual(res_min["document_level"]["routed_ai_prob"], res_sec["document_level"]["routed_ai_prob"])
+
+        # Verify paragraph scores & para_fused_nonhuman_prob separate AI islands (paras 2 & 4) from human paras (1, 3, 5)
+        paras = res_para["segment_localization"]["paragraphs"]
+        self.assertEqual(len(paras), 5)
+        ai_para_mean = 0.5 * (paras[1]["fused_nonhuman_prob"] + paras[3]["fused_nonhuman_prob"])
+        hum_para_mean = (paras[0]["fused_nonhuman_prob"] + paras[2]["fused_nonhuman_prob"] + paras[4]["fused_nonhuman_prob"]) / 3.0
+        self.assertGreater(ai_para_mean, hum_para_mean + 0.30)
+
+        # Verify multi-peak Top-K NMS detects multiple separated boundaries (>= 2 peaks, min_dist >= 4)
+        nms = res_para["segment_localization"]["switch_points"]["multi_peak_nms"]
+        self.assertGreaterEqual(len(nms), 2)
+        ks = [pt["after_sentence"] for pt in nms]
+        self.assertEqual(ks, sorted(ks))
+        for idx_k in range(len(ks) - 1):
+            self.assertGreaterEqual(ks[idx_k + 1] - ks[idx_k], 4)
+        # True boundaries are after sentence 5, 11, 16, 22; check every true boundary has a close detected peak or vice versa
+        true_bounds = [5, 11, 16, 22]
+        mean_nearest_err = sum(min(abs(tb - k) for k in ks) for tb in true_bounds) / len(true_bounds)
+        self.assertLessEqual(mean_nearest_err, 3.5)
 
 
 if __name__ == "__main__":
