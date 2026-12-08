@@ -11,13 +11,20 @@ authors:
     given-names: Chenchen
     orcid: "https://orcid.org/0009-0005-4884-3861"
     affiliation: "Center for Integrative Conservation, Xishuangbanna Tropical Botanical Garden, Chinese Academy of Sciences; University of Chinese Academy of Sciences"
+  - family-names: Liu
+    given-names: Hengyuan
+    orcid: "https://orcid.org/0009-0007-8258-6779"
+    affiliation: "University of Chinese Academy of Sciences; Xishuangbanna Tropical Botanical Garden, Chinese Academy of Sciences"
 preferred-citation:
   type: article
-  title: "Century-scale cadence evolution, institutional screening double-bind, and lexicon-blind 1D structural detection of generative AI in scientific prose"
+  title: "One hundred twenty-six years of scientific prose reveal a post-2022 LLM structural phase transition beneath lexical evasion and institutional screening"
   authors:
     - family-names: Wang
       given-names: Chenchen
       orcid: "https://orcid.org/0009-0005-4884-3861"
+    - family-names: Liu
+      given-names: Hengyuan
+      orcid: "https://orcid.org/0009-0007-8258-6779"
   year: 2026
   month: 12
   publisher:
@@ -27,11 +34,14 @@ preferred-citation:
   url: "https://doi.org/10.5281/zenodo.24832556"
 references:
   - type: software
-    title: "Replication package for Century-scale cadence evolution, institutional screening double-bind, and lexicon-blind 1D structural detection of generative AI in scientific prose"
+    title: "One hundred twenty-six years of scientific prose reveal a post-2022 LLM structural phase transition beneath lexical evasion and institutional screening (Replication Suite v2.1.0)"
     authors:
       - family-names: Wang
         given-names: Chenchen
         orcid: "https://orcid.org/0009-0005-4884-3861"
+      - family-names: Liu
+        given-names: Hengyuan
+        orcid: "https://orcid.org/0009-0007-8258-6779"
     year: 2026
     version: "2.1.0"
     doi: "10.5281/zenodo.24833680"
