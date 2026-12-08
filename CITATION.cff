@@ -1,8 +1,8 @@
 cff-version: 1.2.0
-message: "If you use this software or the underlying HoloCadence-1D v3.0 / ProseShield v2.3 models, please cite our study below."
+message: "If you use this software or the HoloCadence-1D symbolic-spectral & Haar wavelet detector in your research, please cite our study below."
 type: software
-title: "HoloCadence-1D & ProseShield Paper AI Detector v2.0.0"
-version: "2.0.0"
+title: "HoloCadence-1D · Paper AI Detector v2.1.0"
+version: "2.1.0"
 date-released: "2026-12-08"
 license: MIT
 repository-code: "https://github.com/chengqing198-lang/paper-ai-detector"
@@ -13,7 +13,7 @@ authors:
     affiliation: "Center for Integrative Conservation, Xishuangbanna Tropical Botanical Garden, Chinese Academy of Sciences; University of Chinese Academy of Sciences"
 preferred-citation:
   type: article
-  title: "How LLM writing differs from human writing: One-dimensional structural detection and the post-generative-AI shift in scientific prose"
+  title: "Century-scale cadence evolution, institutional screening double-bind, and lexicon-blind 1D structural detection of generative AI in scientific prose"
   authors:
     - family-names: Wang
       given-names: Chenchen
@@ -22,17 +22,17 @@ preferred-citation:
   month: 12
   publisher:
     name: Zenodo
-  version: "v2.6"
-  doi: "10.5281/zenodo.24917410"
-  url: "https://doi.org/10.5281/zenodo.24917410"
+  version: "2.1.0"
+  doi: "10.5281/zenodo.24832556"
+  url: "https://doi.org/10.5281/zenodo.24832556"
 references:
   - type: software
-    title: "Replication package for How LLM writing differs from human writing: One-dimensional structural detection and the post-generative-AI shift in scientific prose"
+    title: "Replication package for Century-scale cadence evolution, institutional screening double-bind, and lexicon-blind 1D structural detection of generative AI in scientific prose"
     authors:
       - family-names: Wang
         given-names: Chenchen
         orcid: "https://orcid.org/0009-0005-4884-3861"
     year: 2026
-    version: "v1.4.0"
-    doi: "10.5281/zenodo.24918040"
+    version: "2.1.0"
+    doi: "10.5281/zenodo.24833680"
     url: "https://github.com/chengqing198-lang/scientific-prose-rhythm-replication"
