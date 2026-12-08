@@ -1,8 +1,8 @@
 cff-version: 1.2.0
 message: "If you use this software or the HoloCadence-1D symbolic-spectral & Haar wavelet detector in your research, please cite our study below."
 type: software
-title: "HoloCadence-1D · Paper AI Detector v2.1.0"
-version: "2.1.0"
+title: "HoloCadence-1D · Paper AI Detector v2.2.0"
+version: "2.2.0"
 date-released: "2026-12-08"
 license: MIT
 repository-code: "https://github.com/chengqing198-lang/paper-ai-detector"

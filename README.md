@@ -1,21 +1,28 @@
-# HoloCadence-1D · Paper AI Detector v2.1.0 / 科研论文词盲一维结构 AI 检测与多峰小波段落定位工具
+# HoloCadence-1D · Paper AI Detector v2.2.0 / 科研论文词盲一维结构 AI 检测与多峰小波段落定位工具（原生支持中英文与双语混排）
 
 <p align="center">
-  <img src="assets/cover_banner_v2.png" alt="HoloCadence-1D · Paper AI Detector v2.1.0 — 126-Year Stylistic Velocity Jump (dψ1/dt) & Symbolic-Spectral Wavelet Architecture" width="100%">
+  <img src="assets/cover_banner_v2.png" alt="HoloCadence-1D · Paper AI Detector v2.2.0 — 126-Year Stylistic Velocity Jump (dψ1/dt) & Symbolic-Spectral Wavelet Architecture" width="100%">
 </p>
 
 <p align="center">
   <em><strong>Repository Cover (<a href="assets/cover_banner_v2.pdf">Vector PDF</a>):</strong> (Left) 126-year first-order stylistic derivative <code>dψ₁/dt</code> across <code>1,065,777</code> papers (<code>1900–2026</code>, <code>29,444</code> journal × genre × modality fixed-effect cells) revealing 122 years of <code>±2σ</code> pre-LLM stationarity shattered by the <code>+0.050 SD/yr</code> (<code>z = 6.3, p = 3e−10</code>) post-2023 velocity jump; (Right) <code>HoloCadence-1D</code> content-lexicon-blind symbolic-spectral &amp; multi-peak Haar wavelet hybrid localizer (<a href="assets/cover_architecture.pdf">Architecture Vector PDF</a> · <a href="assets/cover_architecture.png">High-Res PNG</a>).</em>
 </p>
 
-[![Release](https://img.shields.io/badge/Release-v2.1.0-1F3A73)](https://github.com/chengqing198-lang/paper-ai-detector/releases)
+[![Release](https://img.shields.io/badge/Release-v2.2.0-005C47)](https://github.com/chengqing198-lang/paper-ai-detector/releases)
 [![Preprint Concept DOI](https://img.shields.io/badge/Preprint_DOI-10.5281%2Fzenodo.24832556-0B5394)](https://doi.org/10.5281/zenodo.24832556)
-[![Replication Concept DOI](https://img.shields.io/badge/Replication_DOI-10.5281%2Fzenodo.24833680-C85A17)](https://doi.org/10.5281/zenodo.24833680)
+[![Replication Concept DOI](https://img.shields.io/badge/Replication_DOI-10.5281%2Fzenodo.24833680-FD550A)](https://doi.org/10.5281/zenodo.24833680)
 [![License: MIT](https://img.shields.io/badge/License-MIT-4B5563)](LICENSE)
 
 ---
 
-## What's New in v2.1.0 / v2.1.0 核心升级
+## What's New in v2.2.0 / v2.2.0 原生中文与中英双语升级
+
+- **Native Chinese & Bilingual (`zh` / `zh-en` / `en`) `|Σ|_ZH = 48` Content-Lexicon-Blind Front-End (`paper_ai_detector/cjk_tokenizer.py`)**:
+  - **Bit-Exact English Invariance (`0.0` drift)**: Pure-English manuscripts (`language="en"`) execute the exact unmodified `v2.1.0` pipeline (`17/17` SHA-256 frozen weights & calibration tables untouched).
+  - **100% Content-Lexicon-Blind Chinese Projection**: Automatically detects Chinese (`"zh"`) and bilingual (`"zh-en"`) manuscripts, splits on `。！？` + guarded ASCII `.!?`, strips Chinese C1–C3 back-matter boilerplate (`致谢 / 参考文献 / 数据可用性声明 / 生成式人工智能使用声明`) and Chinese Harvard citations `（王等，2021）`, and projects Mandarin closed-class particles, numeral-classifiers, derived nominalizations (`-化/-性`), adverbials (`-地`, disambiguated from `地` *dì* land/plot nouns), passive complements (`被/受/由/得以`), and post-comma resultative tail adjuncts (`，从而/进而/以此/借此`) onto `|Σ| = 48` while erasing **100% of open-class Chinese domain nouns/verbs** (`0.0` score drift under equal-length domain-term substitution).
+  - **Native Chinese Entity-Bigram `DAG` Closure & Bilingual 3-Tier Lexical Add-on**: Computes Chinese paragraph-final entity `DAG` sink grounding via non-stopcharacter 2-hanzi bigrams and extends `--lexical-addon` / `--custom-lexicon` with Mandarin Tier-1 RLHF clichés, Tier-2 formulaic academic transitions, and boundary-safe CJK custom wordlists.
+
+## Core Capabilities from v2.1.0 / v2.1.0 多峰段落定位底座
 
 **English** — `paper-ai-detector v2.1.0` upgrades our pure-CPU **`HoloCadence-1D`** diagnostic suite (`~0.12 s/paper` on CPU, `2.2 MB` SHA-256 verified weights & tables, **zero `scikit-learn` or `pickle` runtime dependencies**) with paragraph-granularity multi-peak hybrid localization validated on a **`2,520`-manuscript (`1,680`-paragraph, `75`-journal, `6`-discipline × `5`-genre) frontier `Qwen4-35B-A3B` 12-topology paragraph-splicing benchmark**:
 
@@ -159,7 +166,7 @@ All 4 MCP tools (`scan_paper_ai_risk`, `localize_high_ai_segments`, `compare_rev
 
 ## Responsible Use & Scope / 使用边界与负责任声明
 
-- Validated for **English** scientific prose (`≥ 4` narrative sentences for risk triage; `≥ 24` narrative sentences required for `z_author` syntactic fingerprinting). PDF files require a selectable text layer.
+- Validated for **English, Chinese (`zh`), and Bilingual (`zh-en`)** scientific prose (`≥ 4` narrative sentences for risk triage; `≥ 24` narrative sentences required for `z_author` syntactic fingerprinting). PDF files require a selectable text layer.
 - Structural cadence probabilities and wavelet splice alerts serve as **quantitative editorial triage signals**, never as standalone proof of authorship misconduct. Always combine automated diagnostics with transparent editorial review.
 
 ---
@@ -168,12 +175,12 @@ All 4 MCP tools (`scan_paper_ai_risk`, `localize_high_ai_segments`, `compare_rev
 
 ```bibtex
 @misc{wang2026holocadence,
-  author       = {Wang, Chenchen},
-  title        = {Century-scale cadence evolution, institutional screening double-bind, and lexicon-blind 1D structural detection of generative AI in scientific prose},
+  author       = {Wang, Chenchen and Liu, Hengyuan},
+  title        = {One hundred twenty-six years of scientific prose reveal a post-2022 LLM structural phase transition beneath lexical evasion and institutional screening},
   year         = {2026},
   month        = dec,
   publisher    = {Zenodo},
-  version      = {2.1.0},
+  version      = {2.2.0},
   doi          = {10.5281/zenodo.24832556},
   url          = {https://doi.org/10.5281/zenodo.24832556}
 }

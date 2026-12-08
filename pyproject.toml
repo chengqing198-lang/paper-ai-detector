@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "paper-ai-detector"
-version = "2.1.0"
-description = "Offline CPU scientific paper structural AI-risk detector, genre-conformal calibrator, paragraph-adaptive Haar + Posterior-Gradient Top-K NMS hybrid localizer, optional mountable lexical bag-of-words add-on, local Web UI, and stdio MCP server (HoloCadence-1D)."
+version = "2.2.0"
+description = "Offline CPU scientific paper structural AI-risk detector (English, Chinese, and bilingual CJK-English), genre-conformal calibrator, paragraph-adaptive Haar + Posterior-Gradient Top-K NMS hybrid localizer, optional mountable lexical bag-of-words add-on, local Web UI, and stdio MCP server (HoloCadence-1D)."
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.10"
