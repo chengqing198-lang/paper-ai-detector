@@ -26,7 +26,7 @@ PAGE = (
     + __version__
     + """</p><h1>Scan a scientific manuscript</h1><p>100% offline CPU lexicon-blind 1D symbolic-spectral cadence triage, genre-conformal calibration, Haar wavelet hybrid localizer, and optional mountable lexical bag-of-words audit.</p></div></header>
 <main><form id="scan"><label for="file">Upload a paper (.pdf, .docx, .xml, .tex, .md, .txt)</label><input type="file" id="file" accept=".pdf,.docx,.xml,.tex,.md,.txt">
-<label for="text">Or paste manuscript text</label><textarea id="text" rows="7" placeholder="Paste four or more English scientific narrative sentences"></textarea>
+<label for="text">Or paste manuscript text (English, Chinese, or Bilingual)</label><textarea id="text" rows="7" placeholder="Paste four or more English or Chinese scientific narrative sentences / 粘贴四句以上英文或中文学术正文"></textarea>
 <div class="row2">
 <div><label for="engine_mode">Engine</label><select id="engine_mode">
 <option value="v30" selected>v3.0 HoloCadence-1D Flagship (Recommended · Lexicon-Blind + Haar Hybrid)</option>

@@ -6,14 +6,24 @@ from pathlib import Path
 import re
 from typing import NamedTuple
 
+from .cjk_tokenizer import has_cjk, split_cjk_sentences
 from artifacts.prose_shield.documents import role
 from artifacts.prose_shield.rhythm_features import split_sentences
 
 FORMATS = {".txt", ".md", ".tex", ".xml", ".pdf", ".docx"}
-REFERENCE = re.compile(r"^(?:\d+\.?\s+)?(?:references(?: cited)?|bibliography|literature cited|works cited)\s*[:.]?$", re.I)
-COMMON = re.compile(r"^(?:abstract|summary|introduction|background|materials and methods|methods|results(?: and discussion)?|discussion|conclusions?|declarations|acknowledg(?:e)?ments?|references|bibliography)[:.]?$", re.I)
-NUMBERED = re.compile(r"^\d+(?:\.\d+)*\.?\s+[A-Z][^\n]{0,110}$")
-CAPTION = re.compile(r"^(?:fig(?:ure)?\.?|table)\s+[Ss]?\d+[.:|]\s*", re.I)
+REFERENCE = re.compile(
+    r"^(?:(?:\d+\.?|[一二三四五六七八九十]+[、.])\s*)?(?:references(?: cited)?|bibliography|literature cited|works cited|参考文献|引用文献)\s*[:.：]?\s*$",
+    re.I,
+)
+COMMON = re.compile(
+    r"^(?:abstract|summary|introduction|background|materials and methods|methods|results(?: and discussion)?|discussion|conclusions?|declarations|acknowledg(?:e)?ments?|references|bibliography|"
+    r"摘要|内容提要|引言|绪论|前言|研究背景|材料与方法|研究方法|数据与方法|实验方法|结果|实验结果|实证结果|结果与讨论|讨论|结论|结语|总结与展望|致谢|参考文献)[:.：]?\s*$",
+    re.I,
+)
+NUMBERED = re.compile(
+    r"^(?:(?:\d+(?:\.\d+)*\.?\s+[A-Z\u4e00-\u9fff])|(?:[一二三四五六七八九十]+[、.]\s*[\u4e00-\u9fffA-Za-z]))[^\n]{0,110}$"
+)
+CAPTION = re.compile(r"^(?:(?:fig(?:ure)?\.?|table)\s+[Ss]?\d+[.:|]|(?:图|表|附图|附表)\s*[Ss]?\d+\s*[.:：|])\s*", re.I)
 
 
 class Row(NamedTuple):
@@ -42,7 +52,8 @@ class Manuscript:
             rows = []
             for paragraph in section.paragraphs:
                 paragraph_idx += 1
-                for sentence in split_sentences(paragraph):
+                sents = split_cjk_sentences(paragraph) if has_cjk(paragraph) else split_sentences(paragraph)
+                for sentence in sents:
                     sentence_idx += 1
                     rows.append(Row(section.name, paragraph_idx, sentence_idx, sentence))
             groups.append((section, rows))
@@ -66,7 +77,12 @@ class Manuscript:
 
 
 def heading(s):
-    return COMMON.fullmatch(s) or (NUMBERED.fullmatch(s) and not s.endswith((".", "?", "!")) and len(s.split()) <= 14)
+    return COMMON.fullmatch(s) or (
+        NUMBERED.fullmatch(s)
+        and not s.endswith((".", "?", "!", "。", "？", "！", "；", ";"))
+        and len(s.split()) <= 14
+        and len(s) <= 68
+    )
 
 
 def assemble(events, name, tables=0):

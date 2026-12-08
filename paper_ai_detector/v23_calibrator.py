@@ -8,6 +8,7 @@ import re
 
 import numpy as np
 
+from .cjk_tokenizer import ZH_CITATION_PAREN_RE, effective_word_count, has_cjk
 from .ingest import Manuscript, Section
 from artifacts.prose_shield import rhythm_features as rf
 
@@ -42,13 +43,16 @@ BOILERPLATE_SEC_RE = re.compile(
     r"supplementary (?:information|materials?|data|tables?|figures?)|supporting information|"
     r"additional files?|electronic supplementary material|publisher'?s? note|"
     r"open access|rights and permissions|footnotes?|notes?|references?|bibliography|"
-    r"appendix|appendices|highlights|graphical abstract|key\s*points"
-    r")\s*[:.]?\s*$",
+    r"appendix|appendices|highlights|graphical abstract|key\s*points|"
+    r"致谢|鸣谢|参考文献|引用文献|利益冲突(?:声明)?|作者贡献(?:声明)?|数据(?:与代码)?可用性(?:声明)?|"
+    r"代码可用性(?:声明)?|基金资助|资助信息|伦理(?:审批|声明)|附录|补充材料"
+    r")\s*[:.：]?\s*$",
     re.I,
 )
 
 AI_DISCLOSURE_SEC_RE = re.compile(
-    r"declaration of generative ai|ai-assisted technologies|use of (?:large language|generative ai|artificial intelligence|llm)",
+    r"declaration of generative ai|ai-assisted technologies|use of (?:large language|generative ai|artificial intelligence|llm)|"
+    r"生成式人工智能(?:使用)?声明|AI\s*辅助(?:写作|技术)(?:使用)?声明|人工智能(?:辅助)?使用声明",
     re.I,
 )
 
@@ -138,12 +142,15 @@ def sanitize_prose_paragraph(raw: str, is_abstract: bool = False) -> tuple[str, 
     txt = URL_DOI_RE.sub(" ", txt)
     txt, n_c1 = CITATION_PAREN_RE.subn("", txt)
     txt, n_c2 = CITATION_BRACKET_RE.subn("", txt)
+    n_czh = 0
+    if has_cjk(txt):
+        txt, n_czh = ZH_CITATION_PAREN_RE.subn("", txt)
     if is_abstract:
         txt = STRUCT_ABS_LABEL_RE.sub("", txt)
         txt = ABSTRACT_TAIL_NOISE_RE.sub("", txt)
     txt = re.sub(r"\s+([,.;:?!])", r"\1", txt)
     txt = re.sub(r"\s+", " ", txt).strip()
-    return txt, n_hyph, (n_c1 + n_c2)
+    return txt, n_hyph, (n_c1 + n_c2 + n_czh)
 
 
 def classify_section_role_v23(title: str, sec_position_idx: int, saw_body_opening: bool) -> str:
@@ -183,25 +190,25 @@ def detect_harmonized_genre(title: str, section_names: list[str], total_words: i
     blob = f"{t_low} || {joined_sec}"
 
     has_methods = any(
-        re.search(r"\b(?:methods?|materials?|methodology|experimental|study design|data and|empirical strategy|protocol)\b", s)
+        re.search(r"(?:\b(?:methods?|materials?|methodology|experimental|study design|data and|empirical strategy|protocol)\b|研究方法|材料与方法|数据与方法|实验方法|实验设计|识别策略|模型设计)", s)
         for s in sec_low
     )
     has_results = any(
-        re.search(r"\b(?:results?|findings?|empirical results|experiments?|evaluation)\b", s)
+        re.search(r"(?:\b(?:results?|findings?|empirical results|experiments?|evaluation)\b|实验结果|实证结果|研究结果|结果与分析|消融实验)", s)
         for s in sec_low
     )
 
-    if re.search(r"\b(?:meta-analysis|systematic review|randomized controlled trial|randomised controlled trial|clinical trial|prisma|consort)\b", blob):
+    if re.search(r"(?:\b(?:meta-analysis|systematic review|randomized controlled trial|randomised controlled trial|clinical trial|prisma|consort)\b|荟萃分析|元分析|系统综述|随机对照试验|临床试验)", blob):
         return "ClinicalTrial_MetaAnalysis"
-    if re.search(r"\b(?:a review|comprehensive review|critical review|literature review|scoping review|narrative review|state of the art|recent advances in|overview of|survey of)\b", t_low):
+    if re.search(r"(?:\b(?:a review|comprehensive review|critical review|literature review|scoping review|narrative review|state of the art|recent advances in|overview of|survey of)\b|研究综述|文献综述|进展综述|研究进展)", t_low):
         return "Review_Survey"
-    if re.search(r"\b(?:perspective|commentary|editorial|opinion|viewpoint|roadmap)\b", t_low) and not has_results:
+    if re.search(r"(?:\b(?:perspective|commentary|editorial|opinion|viewpoint|roadmap)\b|述评|评述|观点|展望|评论)", t_low) and not has_results:
         return "Perspective_Thematic"
     if has_methods and has_results:
         return "Empirical_Research"
     if total_words < 1350:
         return "BriefLetter_Communication"
-    if not has_methods and not has_results and total_words >= 3200 and any(re.search(r"\b(?:review|survey|overview)\b", s) for s in sec_low):
+    if not has_methods and not has_results and total_words >= 3200 and any(re.search(r"(?:\b(?:review|survey|overview)\b|综述|进展)", s) for s in sec_low):
         return "Review_Survey"
     if not has_methods and not has_results and total_words >= 2400:
         return "Perspective_Thematic"
@@ -267,7 +274,11 @@ def sanitize_manuscript_c1_c3(paper: Manuscript, requested_genre: str = "auto") 
             clean_sections.append(Section(sname, clean_paras))
             kept_sec_names.append(sname)
 
-    total_words = sum(len(p.split()) for s in clean_sections for p in s.paragraphs)
+    total_words = sum(
+        effective_word_count(p) if has_cjk(p) else len(p.split())
+        for s in clean_sections
+        for p in s.paragraphs
+    )
     harmonized_genre = detect_harmonized_genre(paper.name, kept_sec_names, total_words, requested_genre=requested_genre)
     cleaned_ms = Manuscript(paper.name, clean_sections, table_count=paper.table_count)
     hygiene_meta = {
@@ -334,6 +345,8 @@ class V23Calibrator:
         paragraph_metrics_fn,
     ) -> dict | None:
         """Compute exact 25-feature ProseShield v2.3 genre×discipline residual probability on a C1-C3 sanitized Manuscript."""
+        if any(has_cjk(p) for sec in cleaned_ms.sections for p in sec.paragraphs):
+            return None
         v23_secs: list[tuple[str, list[str]]] = []
         saw_open = False
         all_sents_ordered = []

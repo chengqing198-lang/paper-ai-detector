@@ -234,9 +234,12 @@ def report_html(result, known_source=None):
             f'{pct(known_source["human_half_red_coverage"])} of the human half.</aside>'
         )
 
+    lang_code = result.get("language") or doc.get("language") or "en"
+    lang_label = {"en": "English (en)", "zh": "Chinese (zh)", "zh-en": "Bilingual (zh-en)"}.get(lang_code, lang_code)
     badges_html = (
         f'<div class="badges">'
         f'<span class="badge">HoloCadence-1D v3.0 + ProseShield v2.3 (v{esc(__version__)})</span>'
+        f'<span class="badge">Language: {esc(lang_label)}</span>'
         f'<span class="badge">Engine: {esc(engine_mode)}</span>'
         f'<span class="badge">Genre: {esc(genre_label)}</span>'
         f'<span class="badge {"clean" if not lex.get("mounted") else "alert"}">'

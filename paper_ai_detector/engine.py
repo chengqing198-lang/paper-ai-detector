@@ -9,11 +9,13 @@ import hashlib
 from itertools import groupby
 import json
 import math
+import re
 
 import numpy as np
 import torch
 
 from . import ARTIFACTS, __version__, homoglyph_guard
+from .cjk_tokenizer import detect_manuscript_language, effective_word_count, extract_cjk_content_terms, has_cjk
 from .holocadence_v30 import HoloCadenceV30Runtime, v30_window_thresholds
 from .ingest import Manuscript, Section, from_text, read_document
 from .lexical_addon import evaluate_lexical_addon
@@ -408,11 +410,15 @@ class Detector:
             raise ValueError("Unknown discipline")
 
         # 1. Legacy v2.2 score on raw narrative (preserving bit-exact backward parity when engine_mode="v22")
+        full_raw_text = "\n".join(p for sec in paper.sections for p in sec.paragraphs)
+        doc_lang = detect_manuscript_language(full_raw_text)
+        is_cjk_doc = doc_lang != "en"
+
         raw_groups = paper.groups()
         raw_rows = [r for _, g in raw_groups for r in g]
-        raw_descs = [rf.describe(r.text) for r in raw_rows]
+        raw_descs = [_describe_row(r.text) for r in raw_rows]
         n_v22 = sum(len(g) for sec, g in raw_groups if role(sec.name) in rf.NARRATIVE)
-        audit = homoglyph_guard.audit("\n".join(p for sec in paper.sections for p in sec.paragraphs))
+        audit = homoglyph_guard.audit(full_raw_text)
 
         rhythm_v22 = dict.fromkeys((
             "sent_len_iqr",
@@ -422,7 +428,7 @@ class Detector:
             "hollow_ending_rate",
             "mahalanobis_distance_from_flagship",
         ))
-        if n_v22 >= 4:
+        if (not is_cjk_doc) and n_v22 >= 4:
             f_v22 = rf.extract(paper.schema(discipline))
             doc_v22 = self.score(f_v22)
             rhythm_v22.update(
@@ -442,13 +448,19 @@ class Detector:
                 "estimated_llm_mixture_eta",
             ))
             doc_v22.update(status=SHORT, risk_tier=SHORT, n_sents=n_v22)
+            if is_cjk_doc and len(raw_descs) >= 4:
+                w_raw = np.array([d.words for d in raw_descs], dtype=float)
+                rhythm_v22.update(
+                    sent_len_iqr=float(np.subtract(*np.percentile(w_raw, [75, 25]))),
+                    medium_20_32_share=float(np.mean((w_raw >= 20) & (w_raw <= 32))),
+                )
         rhythm_v22.update(paragraph_metrics(raw_rows, raw_descs))
 
         # 2. C1-C3 sanitized manuscript for v2.3 & flagship HoloCadence-1D v3.0
         cleaned_ms, hygiene_meta = sanitize_manuscript_c1_c3(paper, requested_genre=genre)
         clean_groups = cleaned_ms.groups()
         clean_rows = [r for _, g in clean_groups for r in g]
-        clean_descs = [rf.describe(r.text) for r in clean_rows]
+        clean_descs = [_describe_row(r.text) for r in clean_rows]
         clean_sents = [r.text for r in clean_rows]
 
         v23_res = (
@@ -573,6 +585,13 @@ class Detector:
                 eta_p = b_doc["estimated_llm_mixture_eta"]
             else:
                 rhythm_30 = dict(rhythm_v22)
+                if is_cjk_doc and len(clean_descs) >= 4:
+                    w_cln = np.array([d.words for d in clean_descs], dtype=float)
+                    rhythm_30.update(
+                        sent_len_iqr=float(np.subtract(*np.percentile(w_cln, [75, 25]))),
+                        medium_20_32_share=float(np.mean((w_cln >= 20) & (w_cln <= 32))),
+                    )
+                    rhythm_30.update(paragraph_metrics(clean_rows, clean_descs))
                 wild_p = doc_v22.get("dual_scale_wild_prob")
                 stack_p = doc_v22.get("dual_scale_stack_prob")
                 eta_p = doc_v22.get("estimated_llm_mixture_eta")
@@ -645,10 +664,12 @@ class Detector:
             pf_arg = pf_list if (pf_list and all(v is not None for v in pf_list)) else None
             switches, ig = self.v30.diagnostics(active_rows, para_fused_scores=pf_arg)
 
+        doc["language"] = doc_lang
         localization.update(section_scores=sections, switch_points=switches, integrated_gradients_top5=ig)
         return dict(
             source=paper.name,
             version=__version__,
+            language=doc_lang,
             discipline=discipline,
             engine_mode=engine_mode,
             genre=hygiene_meta["harmonized_genre"],
@@ -659,9 +680,19 @@ class Detector:
         )
 
 
+def _describe_row(text: str):
+    if not has_cjk(text):
+        return rf.describe(text)
+    ew = max(1, effective_word_count(text))
+    clauses = len(re.findall(r"[,;—–，；：——]", text))
+    clusters = len(rf.NUMBER.findall(text)) + len(re.findall(r"[(（\[]", text))
+    return rf.Sentence(ew, ew * 5, 1, 0, clauses, clusters, 0, 0, 0, False, False, False)
+
+
 def paragraph_metrics(rows, descriptions):
     triples = runs = 0
     grounding, hollow = [], []
+    use_cjk = any(has_cjk(r.text) for r in rows)
     for _, indices in groupby(range(len(rows)), lambda i: rows[i].paragraph_idx):
         ix = list(indices)
         flags = [20 <= descriptions[i].words <= 32 for i in ix]
@@ -669,6 +700,8 @@ def paragraph_metrics(rows, descriptions):
         triples += max(0, len(ix) - 2)
         if len(ix) >= 2:
             def terms(i):
+                if use_cjk:
+                    return extract_cjk_content_terms(rows[i].text)
                 return {w for w in rf.WORD.findall(rows[i].text.casefold()) if len(w) > 2 and w not in rf.CLOSED}
             sink = terms(ix[-1])
             incoming = sum(bool(terms(i) & sink) for i in ix[:-1])

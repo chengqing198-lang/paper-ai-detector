@@ -22,6 +22,8 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
+from .cjk_tokenizer import effective_word_count, has_cjk, tokenize_cjk_sentence_to_ids
+
 VOCAB_SIZE = 48
 MAX_SENTS_FT = 48
 MAX_TOKS_FT = 48
@@ -187,6 +189,51 @@ def tok_id(tok: str, idx: int, prev_comma: bool) -> int:
 def _encode_one_sentence(sentence: str) -> tuple[np.ndarray, np.ndarray, float]:
     sym_row = np.zeros(MAX_TOKS_FT, dtype=np.uint8)
     scal_row = np.zeros(12, dtype=np.float32)
+    if has_cjk(sentence):
+        id_pairs = tokenize_cjk_sentence_to_ids(sentence, tok_id)
+        if not id_pairs:
+            return sym_row, scal_row, 0.0
+        pid = 0
+        wl, nc, ns, nn_c, npa, nnu, nsu, nb, ne = 0, 0, 0, 0, 0, 0, 0, 0, 0
+        for ti, (tid, is_w) in enumerate(id_pairs[:MAX_TOKS_FT]):
+            sym_row[ti] = tid
+            if is_w:
+                wl += 1
+            if tid == 1:
+                nc += 1
+            elif tid in (2, 3, 4):
+                ns += 1
+            elif tid in (32, 33):
+                nn_c += 1
+            elif tid in (36, 37) and pid == 23:
+                npa += 1
+            elif tid in (27, 28, 29):
+                nnu += 1
+            elif tid in (19, 20):
+                nsu += 1
+            elif tid == 11:
+                nb += 1
+            elif tid in (21, 22):
+                ne += 1
+            pid = tid
+        nw = max(effective_word_count(sentence), 1)
+        denom_tok = max(wl, 1)
+        scal_row[:] = [
+            nw / 30.0,
+            float(nw <= 16),
+            float(20 <= nw <= 32),
+            float(nw >= 40),
+            nc / 4.0,
+            ns / 2.0,
+            nn_c / denom_tok,
+            npa / denom_tok,
+            nnu / 3.0,
+            nsu / 3.0,
+            float(nb > 0),
+            float(ne > 0),
+        ]
+        return sym_row, scal_row, 1.0
+
     toks = TOKEN_RE.findall(sentence)
     if not toks:
         return sym_row, scal_row, 0.0

@@ -14,7 +14,28 @@ import json
 from pathlib import Path
 import re
 
+from .cjk_tokenizer import effective_word_count, has_cjk
+
 WORD_RE = re.compile(r"[A-Za-z]+(?:'[A-Za-z]+)?")
+
+ZH_RLHF_EXCESS_PAT = re.compile(
+    r"(?:"
+    r"深入(?:探讨|剖析|挖掘|阐释)|至关重要|不可或缺|多维度|全方位|赋能|彰显|凸显|"
+    r"错综复杂|相辅相成|有机结合|注入(?:了)?(?:新的|强劲)?活力|"
+    r"提供(?:了)?(?:重要|有力|宝贵|坚实)(?:的)?(?:支撑|保障|启示|参考)|"
+    r"奠定(?:了)?坚实(?:的)?基础|发挥(?:着|了)?(?:关键|核心|重要|不可替代)(?:的)?作用|"
+    r"具有(?:深远|重要|极其重要)(?:的)?(?:意义|价值)|核心抓手|生态闭环"
+    r")"
+)
+
+ZH_EAP_TEMPLATE_PAT = re.compile(
+    r"(?:"
+    r"此外|另外|与此同时|不仅如此|值得注意的是|需要指出的是|不可否认的是|"
+    r"综上所述|总而言之|总体而言|总的来看|归根结底|换言之|换句话说|"
+    r"显而易见|不言而喻|由此可见|一方面[^。！？\n]{1,80}另一方面|"
+    r"不仅[^。！？\n]{1,80}(?:而且|更|还)"
+    r")"
+)
 
 RLHF_EXCESS_PAT = re.compile(
     r"\b(?:"
@@ -87,7 +108,7 @@ def load_custom_lexicon(custom_lexicon_path: str | Path) -> list[tuple[str, re.P
             continue
         seen.add(key)
         escaped = r"\s+".join(re.escape(part) for part in key.split())
-        if key[0].isalnum() and key[-1].isalnum():
+        if key[0].isascii() and key[0].isalnum() and key[-1].isascii() and key[-1].isalnum():
             pat = re.compile(rf"\b{escaped}\b", re.I)
         else:
             pat = re.compile(escaped, re.I)
@@ -113,11 +134,15 @@ def evaluate_lexical_addon(
     flagged_sentences: list[dict] = []
     total_words = 0
 
+    use_cjk = any(has_cjk(row.text or "") for row in rows)
     for row in rows:
         text = row.text or ""
-        total_words += len(WORD_RE.findall(text))
+        total_words += effective_word_count(text) if use_cjk else len(WORD_RE.findall(text))
         r_hits = [m.group(0).lower() for m in RLHF_EXCESS_PAT.finditer(text)]
         e_hits = [" ".join(m.group(0).lower().split()) for m in EAP_TEMPLATE_PAT.finditer(text)]
+        if use_cjk:
+            r_hits.extend(m.group(0) for m in ZH_RLHF_EXCESS_PAT.finditer(text))
+            e_hits.extend(m.group(0) for m in ZH_EAP_TEMPLATE_PAT.finditer(text))
         c_hits: list[str] = []
         for c_term, c_pat in custom_patterns:
             found = c_pat.findall(text)

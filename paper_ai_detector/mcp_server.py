@@ -28,7 +28,7 @@ GENRES = (
     "Perspective_Thematic",
 )
 INTERPRETATION = (
-    "Scores describe 1D syntactic-prosodic structural signals in English scientific prose "
+    "Scores describe 1D syntactic-prosodic structural signals in English, Chinese, and bilingual scientific prose "
     "(100% open-class content-lexicon blind unless lexical_addon is explicitly mounted). "
     "Authorship and the extent of AI editing require independent editorial evidence."
 )
