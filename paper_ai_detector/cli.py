@@ -46,6 +46,7 @@ def main(argv=None):
         p.add_argument("--stride", type=int)
         p.add_argument("--lexical-addon", action="store_true", help="Mount optional RLHF excess-lexicon & template-phrase bag-of-words audit")
         p.add_argument("--custom-lexicon", dest="custom_lexicon_path", default="", help="Optional .txt/.json custom word-bag file (auto-enables --lexical-addon)")
+        p.add_argument("--lang", choices=("en", "zh"), default="en", help="Initial language for generated bilingual HTML reports (default: en)")
 
     web = sub.add_parser("serve", help="Open a local HTTP listener")
     web.add_argument("--host", default="127.0.0.1")
@@ -89,7 +90,7 @@ def main(argv=None):
         if args.command == "scan":
             result = scan(read_document(args.input_file), **opts)
             if args.html_out:
-                output(args.html_out, (args.input_file,)).write_text(report_html(result), encoding="utf8")
+                output(args.html_out, (args.input_file,)).write_text(report_html(result, lang=args.lang), encoding="utf8")
             if args.json_out:
                 output(args.json_out, (args.input_file,)).write_text(encode(result), encoding="utf8")
             else:
@@ -117,7 +118,7 @@ def main(argv=None):
                 row.update({k: loc[k] for k in ("ai_flagged_sentence_rate_1pct", "ai_flagged_sentence_rate_5pct")})
                 if args.html:
                     target = output(out / "reports" / name.parent / (name.name + ".html"))
-                    target.write_text(report_html(result), encoding="utf8")
+                    target.write_text(report_html(result, lang=args.lang), encoding="utf8")
             except Exception as exc:
                 row.update(status="ERROR", error=str(exc))
                 failed = True
