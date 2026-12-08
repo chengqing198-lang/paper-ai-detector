@@ -108,7 +108,8 @@ class PortableReleaseV200Tests(unittest.TestCase):
 
     def test_v22_exact_backward_parity(self):
         res = scan(read_document(PARITY), discipline="CompAI", window_mode="min_reliable", engine_mode="v22")
-        self.assertEqual(res["version"], "2.1.0")
+        self.assertEqual(res["version"], "2.2.0")
+        self.assertEqual(res["language"], "en")
         self.assertEqual(res["model"], "ProseShield v2.2")
         self.assertEqual(res["document_level"]["routed_ai_prob"], 0.7989975984226928)
         self.assertEqual(res["document_level"]["generation_scores"]["v22_routed_prob"], 0.7989975984226928)
@@ -424,7 +425,7 @@ class PortableReleaseV200Tests(unittest.TestCase):
                 self.assertEqual(resp.status, 200)
                 health = json.loads(resp.read().decode("utf-8"))
                 self.assertEqual(health["status"], "ok")
-                self.assertEqual(health["version"], "2.1.0")
+                self.assertEqual(health["version"], "2.2.0")
                 self.assertEqual(health["default_engine"], "v30")
 
             body = json.dumps({
@@ -527,6 +528,87 @@ class PortableReleaseV200Tests(unittest.TestCase):
         true_bounds = [5, 11, 16, 22]
         mean_nearest_err = sum(min(abs(tb - k) for k in ks) for tb in true_bounds) / len(true_bounds)
         self.assertLessEqual(mean_nearest_err, 3.5)
+
+    def test_v220_native_chinese_and_bilingual_cadence_invariance_and_localization(self):
+        # 1. Exact 0.0 Chinese content-lexicon-blind invariance under equal-length domain-noun substitution
+        zh_hum_a = (
+            "一月冰冻损坏了十六台源头水尺。技术人员在黎明依据人工读数重新校准了十四台记录仪。"
+            "融雪后基流退水明显放缓，九个干旱日内流量从每秒 4.8 立方米跌至 1.1 立方米。上层阶地砾石含量超过 60%。"
+        ) * 4
+        zh_hum_b = zh_hum_a.replace("水尺", "探头").replace("记录仪", "光谱仪").replace("砾石", "砂岩")
+        res_za = scan(from_text(zh_hum_a, "ZH_Human_A"), engine_mode="v30")
+        res_zb = scan(from_text(zh_hum_b, "ZH_Human_B"), engine_mode="v30")
+        self.assertEqual(res_za["language"], "zh")
+        self.assertEqual(res_za["document_level"]["risk_tier"], "HUMAN_CONSISTENT")
+        self.assertEqual(res_za["document_level"]["routed_ai_prob"], res_zb["document_level"]["routed_ai_prob"])
+        self.assertLess(res_za["document_level"]["routed_ai_prob"], 0.20)
+
+        # 2. Chinese C1 boilerplate stripping (`# 致谢`, `# 数据可用性声明`, `# 生成式人工智能使用声明`)
+        zh_with_boiler = (
+            "# 实验结果\n\n"
+            + zh_hum_a
+            + "\n\n# 致谢\n\n本研究得到国家自然科学基金项目资助，特此致谢。\n\n"
+            "# 数据可用性声明\n\n本文全部观测数据均可在公开仓库获取。\n\n"
+            "# 生成式人工智能使用声明\n\n作者在论文撰写过程中未使用任何生成式人工智能工具。\n"
+        )
+        res_zboiler = scan(from_text(zh_with_boiler, "ZH_Boiler"), engine_mode="v30")
+        self.assertGreaterEqual(res_zboiler["document_level"]["generation_scores"]["boilerplate_sections_stripped"], 3)
+        self.assertAlmostEqual(
+            res_za["document_level"]["routed_ai_prob"],
+            res_zboiler["document_level"]["routed_ai_prob"],
+            places=6,
+        )
+
+        # 3. Overt Chinese LLM vs Zero-Buzzword Stealth Chinese LLM + Custom Chinese Lexicon
+        zh_overt_ai = (
+            "此外，这一多维度的深度学习架构在跨学科评估中发挥着至关重要的调节作用，从而在宏观层面上彰显了系统分析方法论的潜在应用价值。"
+            "然而，在复杂的现实运行环境中，传统的统计预测模型往往面临着诸多不可忽视的结构局限性，因此亟需构建全方位的协同优化机制。"
+            "与此同时，该综合性模型通过引入标准化的特征提取模块，显著提升了多源表征的整体稳定性，进而为区域长期政策制定奠定了坚实的理论基础。"
+            "总体而言，这些系统性的对比实验结果揭示了技术演进的内在动力学规律，借此为复杂环境管理系统的持续探索提供了极具参考价值的实践启示。"
+        ) * 6
+        zh_stealth_ai = (
+            "该综合性观测体系建立了一套连贯的分析方法论，用于刻画异质性流域环境下控制季节水文变异性的主导物理传输机制。"
+            "相关的区域实证评估表明，景观结构属性与功能输移动力学在多尺度运行管理框架内保持着一致的定量耦合关系。"
+            "区域监测网络的系统性对比分析显示，协调化的参数估计流程改善了异质自然地理单元与长期规划视野下的预测可靠性。"
+            "标准化的跨流域校准协议增强了多尺度水文评估体系，进而提升了机构监测计划在不同气候梯度条件下的区域可比性。"
+        ) * 6
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            zh_bag = Path(tmpdir) / "zh_custom.txt"
+            zh_bag.write_text("特征提取模块\n协同优化\n", encoding="utf-8")
+            r_zo = scan(from_text(zh_overt_ai, "ZH_Overt_AI"), engine_mode="v30", lexical_addon=True, custom_lexicon_path=str(zh_bag))
+            r_zs = scan(from_text(zh_stealth_ai, "ZH_Stealth_AI"), engine_mode="v30", lexical_addon=True)
+
+        self.assertEqual(r_zo["document_level"]["risk_tier"], "HIGH_RISK_1PCT")
+        self.assertEqual(r_zo["document_level"]["lexical_addon"]["diagnostic_quadrant"], "OVERT_UNSCRUBBED_AI_PATTERN")
+        self.assertGreaterEqual(r_zo["document_level"]["lexical_addon"]["rlhf_buzz_count"], 18)
+        self.assertGreaterEqual(r_zo["document_level"]["lexical_addon"]["custom_hits_count"], 12)
+
+        self.assertEqual(r_zs["document_level"]["risk_tier"], "HIGH_RISK_1PCT")
+        self.assertEqual(r_zs["document_level"]["lexical_addon"]["rlhf_buzz_count"], 0)
+        self.assertEqual(r_zs["document_level"]["lexical_addon"]["diagnostic_quadrant"], "STEALTH_LEXICON_SCRUBBED_AI_PATTERN")
+
+        # 4. Chinese paragraph-adaptive hybrid localization & window_mode document invariance
+        zh_h1 = "一月冰冻损坏了十六台源头水尺。技术人员在黎明依据人工读数重新校准了十四台记录仪。融雪后基流退水明显放缓。九个干旱日内流量从 4.8 跌至 1.1 立方米每秒。上层阶地砾石含量超过 60%。"
+        zh_a2 = (
+            "该综合性观测体系建立了一套连贯的分析方法论，用于刻画异质性流域环境下控制季节水文变异性的主导物理传输机制。"
+            "相关的区域实证评估表明，景观结构属性与功能输移动力学在多尺度运行管理框架内保持着一致的定量耦合关系。"
+            "区域监测网络的系统性对比分析显示，协调化的参数估计流程改善了异质自然地理单元与长期规划视野下的预测可靠性。"
+            "标准化的跨流域校准协议增强了多尺度水文评估体系，进而提升了机构监测计划在不同气候梯度条件下的区域可比性。"
+            "流域响应轨迹的综合性评估说明了协调化参数策略的价值，从而明确了其在对比鲜明的地貌单元与气候梯度下的管理作用。"
+            "该方法论框架弥合了复杂环境管理系统中的局部观测异质性，借此为区域预测目标的协调一致提供了稳健的分析依据。"
+        )
+        zh_h3 = "我们在 185 摄氏度硝酸中消解枯落物四十分钟。空白容器溶解镉浓度低于每升 0.02 微克。四极杆质谱仪每十二次运行插入三组平行标样。岩芯样品采自板岩山脊十二个河岸样地。暴雨开始两天后黏土层上方土壤水迅速淡化。"
+        zh_h5 = "暗管排水在秋雨期间短路了河岸氮吸收。拆除两条试验沟破损立管使峰值硝态氮负荷削减了 38%。湿润春季相邻冬小麦田地下水位始终低于根系深度。破碎板岩单元仍需开展更长周期的示踪试验。氚衰变测算表明基岩滞留时间超过四年。"
+        ms_zh_disp = Manuscript("ZH_Dispersed_Hybrid", [Section("实验结果", [zh_h1, zh_a2, zh_h3, zh_a2, zh_h5])])
+        rz_min = scan(ms_zh_disp, window_mode="min_reliable", engine_mode="v30")
+        rz_para = scan(ms_zh_disp, window_mode="paragraph_adaptive", engine_mode="v30")
+        self.assertEqual(rz_min["document_level"]["routed_ai_prob"], rz_para["document_level"]["routed_ai_prob"])
+        z_paras = rz_para["segment_localization"]["paragraphs"]
+        self.assertEqual(len(z_paras), 5)
+        z_ai_mean = 0.5 * (z_paras[1]["fused_nonhuman_prob"] + z_paras[3]["fused_nonhuman_prob"])
+        z_hum_mean = (z_paras[0]["fused_nonhuman_prob"] + z_paras[2]["fused_nonhuman_prob"] + z_paras[4]["fused_nonhuman_prob"]) / 3.0
+        self.assertGreater(z_ai_mean, z_hum_mean + 0.25)
 
 
 if __name__ == "__main__":
