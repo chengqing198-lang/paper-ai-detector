@@ -1,0 +1,21 @@
+{
+  "benchmark_id": "HoloCadence-Qwen4-SegLoc-2520",
+  "version": "2.1.0",
+  "n_base_prellm_manuscripts": 210,
+  "n_rewritten_paragraphs": 1680,
+  "n_splicing_regimes": 12,
+  "n_evaluated_fulltexts": 2520,
+  "rewriter_model": "Qwen/Qwen4-35B-A3B",
+  "prellm_0pct_fpr_5pct_cutoff": 0.0286,
+  "prellm_0pct_fpr_1pct_cutoff": 0.0095,
+  "tier1_rlhf_buzzwords_per_doc": 0.0,
+  "result_file_sha256": {
+    "BENCHMARK_INTERPRETATION_REPORT.md": "13bf86c9daabc4e0323fd2f95ce68df44a04339806296f2bca9179fe3602faf1",
+    "per_document_localization_scores.csv": "626dbc2f5400eb5ac44837bf0fa1df07d7ba5f5ca37a007de8846b49b4f978c1",
+    "table1_12regime_length_ratio_localization_summary.csv": "2a650fbd41e72016f257b39665cef02183dd5aba5043f89c4dbc6c8fd06a12ad",
+    "table2_window_preset_resolution_ablation.csv": "e2c05a87c1bd12d47fbf2f040a29c419f1ad53e3dde2db1e6e21161e740f2655",
+    "table3_haar_wavelet_switch_boundary_accuracy.csv": "9c9dca010272aa7925e22358d80f2eb4edf1eacd1a51075fe6a1c27c862a7826",
+    "table4_discipline_genre_stealth_stratified_localization.csv": "412266a37b29016bb01bd9bad9bad5454ea2f1e4313f9a9a3b4ec270d2b60769",
+    "table5_native_nonhuman_para_and_multipeak_ablation.csv": "83e57a472359907787240d60c99bb1a747f225eb38b30314f5796e7aed546f72"
+  }
+}

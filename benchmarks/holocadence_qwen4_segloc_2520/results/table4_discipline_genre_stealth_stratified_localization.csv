@@ -1,0 +1,16 @@
+stratum_axis,stratum_value,n_base_papers,prellm_0pct_fpr_5pct,prellm_0pct_fpr_1pct,hybrid_25_50pct_doc_auroc,hybrid_25_50pct_doc_recall_5pct,hybrid_25_50pct_default_sent_auroc,hybrid_25_50pct_native_parafused_sent_auroc,hybrid_25_50pct_sent_f1,hybrid_25_50pct_para_f1,full_100pct_doc_recall_5pct,full_100pct_mean_tier1_buzz_hits
+Discipline,BioMed,37,0.0541,0.0,0.7248,0.1405,0.6812,0.7015,0.2468,0.254,0.3243,0.0
+Discipline,CompAI,38,0.0263,0.0263,0.7434,0.2053,0.7245,0.7278,0.3225,0.3385,0.5263,0.0
+Discipline,EarthHydro,30,0.0,0.0,0.6829,0.1133,0.6277,0.6588,0.2052,0.2135,0.4,0.0
+Discipline,EcoEnv,30,0.0333,0.0,0.7091,0.08,0.7703,0.7256,0.2185,0.2298,0.2,0.0
+Discipline,EconSoc,37,0.027,0.027,0.7395,0.2,0.7228,0.7376,0.3403,0.3564,0.4865,0.0
+Discipline,PhysEng,38,0.0263,0.0,0.7068,0.0737,0.7256,0.7582,0.1875,0.1957,0.2895,0.0
+Genre,BriefLetter_Communication,36,0.0556,0.0278,0.7394,0.1444,0.6672,0.7129,0.2004,0.2087,0.3056,0.0
+Genre,ClinicalTrial_MetaAnalysis,36,0.0556,0.0278,0.7077,0.1833,0.7412,0.6797,0.3415,0.3487,0.5556,0.0
+Genre,Empirical_Research,66,0.0152,0.0,0.7261,0.1424,0.7152,0.7443,0.2274,0.239,0.3333,0.0
+Genre,Perspective_Thematic,36,0.0278,0.0,0.7667,0.1111,0.7091,0.7479,0.2718,0.2861,0.3611,0.0
+Genre,Review_Survey,36,0.0,0.0,0.6292,0.1056,0.71,0.6962,0.2642,0.279,0.3611,0.0
+SourceCorpus,PMC_JATS_PreLLM,180,0.0333,0.0111,0.7037,0.1433,0.7027,0.7113,0.2628,0.2743,0.4056,0.0
+SourceCorpus,arXiv_Pre2020,30,0.0,0.0,0.7987,0.1067,0.7504,0.774,0.2169,0.2269,0.2,0.0
+PromptStyle,standard_scholarly,105,0.0286,0.0,0.7201,0.1238,0.6978,0.7126,0.2638,0.2725,0.3619,0.0
+PromptStyle,stealth_nobuzz,105,0.0286,0.019,0.7091,0.1524,0.7212,0.7278,0.2487,0.2626,0.3905,0.0

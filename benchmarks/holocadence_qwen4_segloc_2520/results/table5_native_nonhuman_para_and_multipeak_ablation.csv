@@ -1,0 +1,12 @@
+regime,nominal_ai_ratio,topology,default_holocadence_sent_f1,stride1_gauss_nonhum_sent_f1,parafused_nonhum_sent_f1,parafused_nonhum_sent_iou,default_holocadence_para_f1,para_horizon_purellm_f1,para_horizon_nonhum_f1,para_horizon_nonhum_iou
+R12_SinglePara_12pct,0.125,contiguous_1,0.0533,0.0852,0.1115,0.0841,0.0607,0.1595,0.1183,0.1048
+R25_TwoPara_Contig_25pct,0.25,contiguous_2,0.1484,0.1545,0.1839,0.1337,0.1598,0.216,0.1773,0.1345
+R25_TwoPara_Dispersed_25pct,0.25,dispersed_2,0.08,0.1186,0.1662,0.1105,0.0902,0.2351,0.1921,0.1466
+R37_ThreePara_Contig_37pct,0.375,contiguous_3,0.2326,0.218,0.2423,0.1778,0.2509,0.2634,0.2135,0.154
+R50_FourPara_Prefix_50pct,0.5,single_switch_prefix,0.3302,0.3403,0.3264,0.2404,0.3382,0.314,0.2512,0.1768
+R50_FourPara_Suffix_50pct,0.5,single_switch_suffix,0.2759,0.2393,0.2374,0.1696,0.2809,0.2496,0.207,0.1429
+R50_FourPara_Interior_50pct,0.5,dual_switch_interior,0.2941,0.2455,0.2611,0.1825,0.3078,0.2796,0.2291,0.1579
+R50_FourPara_Alternating_50pct,0.5,dispersed_alternating,0.1757,0.1584,0.1987,0.1267,0.1908,0.2777,0.2159,0.1475
+R62_FivePara_Contig_62pct,0.625,contiguous_5,0.3345,0.243,0.2616,0.1798,0.3461,0.2703,0.2272,0.1524
+R75_SixPara_Contig_75pct,0.75,contiguous_6,0.417,0.2687,0.2806,0.1916,0.4262,0.2795,0.234,0.1548
+R100_FullRewrite_100pct,1.0,full_rewrite,0.4513,0.3543,0.3361,0.2312,0.4496,0.3139,0.2588,0.1673
