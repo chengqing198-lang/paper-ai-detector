@@ -31,6 +31,9 @@ def main(argv=None):
     one.add_argument("input_file", type=Path)
     one.add_argument("--json-out")
     one.add_argument("--html-out")
+    one.add_argument("--hybrid-hsmm", action="store_true",
+                     help="Run AP-DS on a JSON matrix or .txt with one span per line")
+    one.add_argument("--calibration", choices=("conformal", "ltt"))
 
     batch = sub.add_parser("batch", help="Score supported files under one directory")
     batch.add_argument("input_dir", type=Path)
@@ -62,6 +65,14 @@ def main(argv=None):
             from .web_app import serve
             serve(args.host, args.port)
             return 0
+        if args.command == "scan":
+            if args.hybrid_hsmm:
+                if args.html_out:
+                    raise ValueError("Hybrid localization supports JSON output only")
+                from .ap_ds_hsmm import run_file
+                return run_file(args.input_file, args.calibration or "conformal", args.json_out)
+            if args.calibration:
+                raise ValueError("--calibration requires --hybrid-hsmm")
         from .engine import check_options, scan
         from .html_report import report_html
         from .ingest import FORMATS, read_document

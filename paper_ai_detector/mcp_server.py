@@ -1,4 +1,4 @@
-"""Local newline-delimited MCP transport and detector tool adapters (v2.0.0)."""
+"""Local newline-delimited MCP transport and detector tool adapters."""
 
 from contextlib import redirect_stdout
 import json
@@ -105,6 +105,15 @@ def tool(name, description, properties, *, pairs=(), required=()):
 PAPER = ("file_path", "text")
 BEFORE = ("before_path", "before_text")
 AFTER = ("after_path", "after_text")
+HYBRID = "localize_hybrid_ap_ds_hsmm"
+HYBRID_INPUTS = {
+    "span_features": {"type": "array", "minItems": 1, "maxItems": 256,
+                      "items": {"type": "array", "minItems": 11, "maxItems": 11,
+                                "items": {"type": "number"}}},
+    "file_path": string("Local JSON file containing the span matrix or document."),
+    "spans": {"type": "array", "items": {"type": "string"}, "minItems": 1, "maxItems": 256},
+    "text": string("One span per nonempty line."),
+}
 TOOLS = [
     tool(
         "scan_paper_ai_risk",
@@ -160,6 +169,18 @@ TOOLS = [
     ),
 ]
 
+TOOLS.append({
+    "name": HYBRID,
+    "description": ("Localize authorship transitions from [m,11] features or JSON file. "
+                    "Experimental raw text needs local Qwen weights. Review signals only."),
+    "inputSchema": {
+        "type": "object", "additionalProperties": False,
+        "oneOf": [{"required": [key]} for key in HYBRID_INPUTS],
+        "properties": {**HYBRID_INPUTS, "calibration": choice(
+            ("conformal", "ltt"), "conformal", "Frozen human-null threshold")},
+    },
+})
+
 
 def encode(value):
     text = json.dumps(value, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
@@ -182,7 +203,7 @@ def validate_arguments(name, schema, arguments):
                 values[key] = prop["default"]
             continue
         value = arguments[key]
-        expected = {"integer": int, "boolean": bool, "string": str}[prop["type"]]
+        expected = {"integer": int, "boolean": bool, "string": str, "array": list}[prop["type"]]
         if type(value) is not expected:
             raise ValueError(f"{key} must be a {prop['type']}")
         if "enum" in prop and value not in prop["enum"]:
@@ -512,6 +533,11 @@ def call_tool(params):
                 raise ValueError("Unknown tool")
             args = validate_arguments(name, spec["inputSchema"], params.get("arguments", {}))
 
+            if name == HYBRID:
+                from .ap_ds_hsmm import decode_dualstream_document
+                result = decode_dualstream_document(**args)
+                return {"content": [{"type": "text", "text": encode(result)}], "isError": False}
+
             from .engine import HIGH, check_options, scan
             from .html_report import report_html
             from .ingest import FORMATS, from_text, read_document
@@ -567,7 +593,7 @@ def respond(request):
             "protocolVersion": version if version in VERSIONS else "2025-03-26",
             "capabilities": {"tools": {"listChanged": False}},
             "serverInfo": {"name": "paper_ai_detector", "version": __version__},
-            "instructions": "Scan English scientific prose with HoloCadence-1D v3.0 (content-lexicon-blind 1D cadence & Haar hybrid localizer), inspect flagged spans, or optionally mount lexical bag-of-words auditing.",
+            "instructions": "Scan English, Chinese and bilingual papers with HoloCadence-1D or localize transitions in ordered span features with AP-DS-HSMM.",
         }
     elif method == "tools/call":
         result = call_tool(params)
