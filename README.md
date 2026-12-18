@@ -1,21 +1,118 @@
-# HoloCadence-1D · Paper AI Detector v2.2.0 / 科研论文词盲一维结构 AI 检测与多峰小波段落定位工具（原生支持中英文与双语混排）
+# HoloCadence-1D · Paper AI Detector v2.3.0 / 科研论文词盲一维结构 AI 检测与多峰小波段落定位工具（原生支持中英文与双语混排）
 
 <p align="center">
-  <img src="assets/cover_banner_v2.png" alt="HoloCadence-1D · Paper AI Detector v2.2.0 — 126-Year Stylistic Velocity Jump (dψ1/dt) & Symbolic-Spectral Wavelet Architecture" width="100%">
+  <img src="assets/cover_banner_v2.png" alt="HoloCadence-1D · Paper AI Detector v2.3.0 — 126-Year Stylistic Velocity Jump (dψ1/dt) & Symbolic-Spectral Wavelet Architecture" width="100%">
 </p>
 
 <p align="center">
   <em><strong>Repository Cover (<a href="assets/cover_banner_v2.pdf">Vector PDF</a>):</strong> (Left) 126-year first-order stylistic derivative <code>dψ₁/dt</code> across <code>1,065,777</code> papers (<code>1900–2026</code>, <code>29,444</code> journal × genre × modality fixed-effect cells) revealing 122 years of <code>±2σ</code> pre-LLM stationarity shattered by the <code>+0.050 SD/yr</code> (<code>z = 6.3, p = 3e−10</code>) post-2023 velocity jump; (Right) <code>HoloCadence-1D</code> content-lexicon-blind symbolic-spectral &amp; multi-peak Haar wavelet hybrid localizer (<a href="assets/cover_architecture.pdf">Architecture Vector PDF</a> · <a href="assets/cover_architecture.png">High-Res PNG</a>).</em>
 </p>
 
-[![Release](https://img.shields.io/badge/Release-v2.2.0-005C47)](https://github.com/chengqing198-lang/paper-ai-detector/releases)
+[![Release](https://img.shields.io/badge/Release-v2.3.0-005C47)](https://github.com/chengqing198-lang/paper-ai-detector/releases)
 [![Preprint Concept DOI](https://img.shields.io/badge/Preprint_DOI-10.5281%2Fzenodo.24832556-0B5394)](https://doi.org/10.5281/zenodo.24832556)
 [![Replication Concept DOI](https://img.shields.io/badge/Replication_DOI-10.5281%2Fzenodo.24833680-FD550A)](https://doi.org/10.5281/zenodo.24833680)
 [![License: MIT](https://img.shields.io/badge/License-MIT-4B5563)](LICENSE)
 
 ---
 
-## What's New in v2.2.0 / v2.2.0 原生中文与中英双语升级
+**Default · HoloCadence-1D** runs offline on CPU for English (`en`), Chinese (`zh`) and mixed manuscripts (`zh-en`). It screens whole papers using structural cadence and supports paragraph review with `--window-mode paragraph_adaptive`. The content-lexicon-blind core retains structural cues such as length and suffix class. Swaps that preserve the encoding leave the score unchanged. All 17 v2.2.0 artifacts retain their original SHA-256 hashes.
+
+**默认引擎 HoloCadence-1D** 在本地 CPU 上处理英文、中文及中英混排论文。整篇初筛使用词盲结构节律，段落复核可启用 `--window-mode paragraph_adaptive`。词盲编码保留长度和后缀类别等结构信息，编码不变的替换不会改变得分。v2.2.0 的 17 个模型与配套文件逐字节保留。
+
+```bash
+python -m paper_ai_detector scan examples/sample_parity.txt --window-mode paragraph_adaptive
+```
+
+## New in v2.3.0 · AP-DS-HSMM / AP-DS-LTT
+
+**Gate-Free Hybrid Dual-Stream Adaptive-Profile Semi-Markov Authorship-Transition Localizer**  
+**无门控双流自适应剖面半马尔可夫作者身份转换定位器**
+
+Use this opt-in localizer to ask where a document changes style. Supply ordered spans such as paragraphs. Both modes find the same candidate path and compute the same document statistic `T`. Choose `conformal` for the primary benchmark setting or `ltt` for a higher alarm threshold. A detected transition is a place to review, never proof of a change in authorship.
+
+按原文顺序输入段落等文本片段，即可定位可能的写作风格转折。两种模式共享候选路径和文档统计量 `T`。主基准使用 `conformal`，如需减少误报可选阈值更高的 `ltt`。转折点仅供人工复核，不能据此判定作者身份。
+
+[![Two streams, adaptive profile decoding and human-null calibration / 双流特征、剖面解码与纯人类文本校准](assets/ap_ds_hsmm_architecture.png)](assets/ap_ds_hsmm_architecture.pdf)
+
+### Reproduce a decision / 复现实例
+
+From the repository root, Python 3.10+ and NumPy suffice for feature decoding. The [JSON weights](artifacts/ap_ds_hsmm_v2_1_clean.json) include all 135 numerical trees. Inference uses neither scikit-learn nor pickle.  
+在仓库根目录运行以下命令。特征矩阵解码仅依赖 Python 3.10+ 和 NumPy，全部 135 棵树均以 JSON 保存。
+
+```bash
+python -m paper_ai_detector.ap_ds_hsmm --input examples/sample_ap_ds_hsmm_raid4682.json --calibration conformal --json-out raid.json
+python -m paper_ai_detector scan examples/sample_ap_ds_hsmm_human_null.json --hybrid-hsmm --calibration ltt
+```
+
+```python
+from paper_ai_detector import APDSHSMMDecoder
+from paper_ai_detector.ap_ds_hsmm import decode_dualstream_document, decode_dualstream_features
+
+result = decode_dualstream_document("examples/sample_ap_ds_hsmm_raid4682.json")
+assert result["transitions"] == [3, 7, 9]
+# For repeated calls, use APDSHSMMDecoder().decode(matrix, "ltt")
+# or decode_dualstream_features(matrix, calibration="conformal").
+```
+
+* [RAID #4682](examples/sample_ap_ds_hsmm_raid4682.json) has ten spans under a misspelling attack. `T = 12.3421` yields `[0,0,0,1,1,1,1,0,0,1]`. Review spans 4–7 and 10. Each transition counts spans **before** the cut.
+* [Human control #1800](examples/sample_ap_ds_hsmm_human_null.json) scores `0.2295`. The decoder retains its best alternative in `path`. Only `T > q` activates the reported `mask`. Otherwise the mask is all zeros and `transitions` is empty.
+
+RAID #4682 含拼写扰动，共十段。边界 `[3, 7, 9]` 表示在第 3、7、9 段之后发生切换，应复核第 4–7 段及第 10 段。纯人类对照 #1800 未超过阈值，输出九个零。即使未报警，`path` 仍保留最优备择路径，实际报告以 `mask` 为准。
+
+### What the decoder sees / 解码器的输入
+
+Provide a finite numeric `[m, 11]` matrix, either directly or as `{"span_features": [...]}`. One row represents one span. The implementation accepts 1–256 rows to bound the memory used by the multi-start search. No generator, attack, language, domain, label, gate or RoBERTa score enters the decoder. The LM stream uses token probabilities, so the lexicon-blind property belongs to the default HoloCadence engine.
+
+输入为按原文顺序排列的有限数值矩阵，每行一个片段。为控制多起点搜索的内存占用，每次支持 1–256 段。解码不读取生成器、攻击类型、语种、领域、标签、门控值或 RoBERTa 分数。语言模型流使用词元概率，默认引擎的词盲特性仅适用于 HoloCadence。
+
+| Column / 列 | Feature / 特征 |
+|---|---|
+| 1 | Frozen syntax emission (`emissions[:, 0]`, 48-symbol stream) / 冻结句法流得分 |
+| 2 | Token-variance-normalized log probability curvature / 词元方差归一化的对数概率曲率 |
+| 3 | Observer NLL divided by observer–performer cross-entropy / 负对数似然与双模型交叉熵之比 |
+| 4 | NLL divided by mean log rank / 负对数似然与平均对数排名之比 |
+| 5 | Mean negative log likelihood (NLL) / 平均负对数似然 |
+| 6 | Number of scored next tokens / 参与评分的下一词元数 |
+| 7–11 | Log-transformed Mexican-hat wavelet energies of centered log probabilities at scales 1, 2, 4, 8, 16 / 五个尺度的中心化对数概率小波能量，经 log1p 变换 |
+
+**Adaptive profile.** Training used 1,200 documents. Human spans anchor length-conditioned ridge estimates of location, scale and noise. Three block logits inform edge contrasts. A full logistic model and boosted trees contribute 65% and 35% of the fused logit. The decoder estimates two empirical-Bayes centers with an isotonic constraint and profiles a shared variance. Its Studentized log-RSS objective penalizes switches, singletons and a wholly positive path. It enumerates every path through 11 spans. Longer documents use multi-start coordinate Viterbi, an approximate search.
+
+**自适应剖面。** 模型在 1,200 篇训练文档上拟合，以人写片段估计长度相关的位置、尺度和噪声。三个分组逻辑回归模型辅助估计边界强度。全特征逻辑回归与提升树按 65% 和 35% 混合。解码器在保序约束下估计两个经验贝叶斯中心，并对共享方差做剖面估计。学生化对数残差平方和目标函数对切换、单段状态和全文阳性路径施加惩罚。最多 11 段时穷举全部路径，较长文档用多起点坐标维特比近似搜索。
+
+### Calibration and transfer / 校准与跨域表现
+
+The locked configuration used **240 untouched human documents** for final calibration. Under exchangeability with those controls, split conformal uses rank 229 (`q = 5.059104129560827`) with a marginal bound of **12/241 = 4.9793%**. Learn-Then-Test uses rank 234 (`q = 5.465175442182857`) with a **4.8744%** one-sided 95% upper limit under its sampling assumptions. These statements concern document alarms on the calibration population. Shifts in domain, granularity or feature extraction can change the false-positive rate (FPR).
+
+锁定参数后，用 240 篇未参与拟合或调参的纯人类文档校准。在可交换条件下，分割保形校准取第 229 个顺序统计量，边际误报率上界为 4.9793%。先学习后检验（LTT）取第 234 位，在相应抽样假设下，误报率的单侧 95% 置信上限为 4.8744%。这些界限针对校准总体的文档级报警，跨域、改变分段粒度或替换特征提取器后需重新验证。
+
+**7,120 documents** across RAID, MAGE and SeqXGPT-Bench comprise 1,200 training, 360 tuning, 240 calibration and **5,320 test** documents. Rows report held-out results. Means weight the six sets equally. H = AP-DS-HSMM, L = AP-DS-LTT, R = fine-tuned RoBERTa-DP. Both AP modes share the AUROC.  
+共 7,120 篇，其中训练 1,200 篇、调参 360 篇、校准 240 篇、测试 5,320 篇。下表仅统计测试集，各组等权平均。精确边界 F1 要求切换位置完全一致，两种 AP 模式的文档 AUROC 相同。
+
+| Test / 测试集 | n | Exact F1 H / L | AUROC | Human FPR H / L / R | Root95 L |
+|---|---:|---:|---:|---:|---:|
+| RAID in-domain / 域内 | 900 | 0.6708 / 0.6603 | 0.9532 | 3.89% / 3.89% / 3.61% | 5.97% |
+| RAID unseen domains / 新领域 | 810 | 0.4436 / 0.4172 | 0.7869 | 4.72% / 3.06% / 14.17% | 4.72% |
+| RAID held-out GPT-4 & Cohere Chat / 未见生成器 | 810 | 0.4332 / 0.4004 | 0.8643 | 2.78% / 1.94% / 3.61% | 3.17% |
+| RAID adversarial evasion / 对抗规避 | 900 | 0.5030 / 0.4646 | 0.8979 | 3.33% / 1.94% / 2.78% | 3.17% |
+| MAGE wild / 开放域 | 1,000 | 0.2124 / 0.1882 | 0.6823 | 6.25% / 4.75% / 25.00% | 6.50% |
+| SeqXGPT-Bench native / 原生单句 | 900 | 0.1454 / 0.1363 | 0.6698 | 10.67% / 7.67% / 13.33% | 10.33% |
+| **Mean / 均值** | **5,320 total** | **0.4014 / 0.3778** | **0.8091** | **5.27% / 3.88% / 10.42%** | — |
+
+**Where caution matters.** Root95 is the 95th percentile of human FPR after resampling groups connected by shared source roots. Only **3/6** sets meet `Root95 ≤ 5%` for LTT, and **1/6** for H. Single-sentence SeqXGPT-Bench boundaries are particularly difficult. RoBERTa-DP scores higher on span classification (mixed-span F1 **0.5842** vs H **0.4923**), at a higher mean human FPR. On MAGE, LTT flags 19 of 400 human documents, H flags 25 and RoBERTa-DP flags 100.
+
+**适用边界。** Root95 按共享来源聚类重采样，取纯人类文档误报率的第 95 百分位。LTT 仅有 3/6 个测试集达到 5% 以内，H 仅有 1/6 个。SeqXGPT-Bench 原生单句切分尤其困难。RoBERTa-DP 的混合文档片段 F1 较高（0.5842，相比 H 的 0.4923），平均误报率也更高。在 MAGE 的 400 篇纯人类文档中，LTT、H 和 RoBERTa-DP 分别误报 19、25 和 100 篇。
+
+### MCP and experimental raw text / MCP 与实验性原文输入
+
+Call `localize_hybrid_ap_ds_hsmm` with exactly one of `span_features`, `file_path` (local JSON), `spans` or `text` (one span per nonempty line), plus optional `calibration`. For raw spans, install `pip install -e ".[qwen]"` and cache both **Qwen/Qwen2.5-1.5B** and **Qwen/Qwen2.5-1.5B-Instruct** locally. The CPU adapter loads both models in float32, truncates each span to 160 tokens and never downloads weights. Each span needs at least two tokens.
+
+**Experimental only.** The training records contain no raw spans or encoded syntax sequences for refitting HoloCadenceSynNet. Raw input uses the bundled HoloCadence-1D log odds as a proxy for column 1. The published results and calibration bounds apply to frozen features only. Python callers with aligned original emissions can pass `syntax_scores=` to `extract_dualstream_span_features` (alias `extract_dualstream_features_qwen`).
+
+MCP 工具接受上述四种输入之一，`text` 每个非空行算一段。原文模式需预先在本地缓存两个 Qwen 模型，CPU 以单精度同时加载，每段至少两个词元，最多截取 160 个。训练记录未保存原文及句法序列，无法重训 HoloCadenceSynNet。原文模式以现有 HoloCadence-1D 的对数几率代替第一列，**仅供实验，不能沿用表中性能或校准界限**。若已有原始句法得分，可按片段顺序传入 `syntax_scores`。
+
+---
+
+## HoloCadence-1D · Chinese and bilingual support / 中文与中英混排
 
 - **Native Chinese & Bilingual (`zh` / `zh-en` / `en`) `|Σ|_ZH = 48` Content-Lexicon-Blind Front-End (`paper_ai_detector/cjk_tokenizer.py`)**:
   - **Bit-Exact English Invariance (`0.0` drift)**: Pure-English manuscripts (`language="en"`) execute the exact unmodified `v2.1.0` pipeline (`17/17` SHA-256 frozen weights & calibration tables untouched).
@@ -129,7 +226,7 @@ python -B -m paper_ai_detector batch path/to/manuscripts_dir --out-dir out/batch
 
 ## 3. Agent MCP Tool Integration / 智能体 MCP 工具服务端
 
-`paper_ai_detector/mcp_server.py` provides a zero-dependency newline-delimited **JSON-RPC 2.0 Stdio MCP Server** (`serverInfo.version = "2.1.0"`, cold handshake `< 80 ms`). Configure your MCP client (see [mcp_config.example.json](mcp_config.example.json)):
+`paper_ai_detector/mcp_server.py` provides a zero-dependency newline-delimited **JSON-RPC 2.0 Stdio MCP Server** (`serverInfo.version = "2.3.0"`, cold handshake `< 80 ms`). Configure your MCP client (see [mcp_config.example.json](mcp_config.example.json)):
 
 ```json
 {
@@ -151,7 +248,7 @@ python -B -m paper_ai_detector batch path/to/manuscripts_dir --out-dir out/batch
 }
 ```
 
-All 4 MCP tools (`scan_paper_ai_risk`, `localize_high_ai_segments`, `compare_revision_ai_risk`, `batch_scan_papers`) accept `window_mode` (`"min_reliable"` default, `"paragraph_adaptive"`, `"floor"`, `"fine"`, `"section"`), `genre` (`"auto"` default), `lexical_addon` (`false` default), and `custom_lexicon_path`, returning `generation_scores`, `hybrid_splice_alert`, `paragraph_scores`, multi-boundary `switch_points_multi` (alongside single-boundary `switch_points_summary`), native 15-channel `integrated_gradients_top5`, and `lexical_addon`.
+The four manuscript tools (`scan_paper_ai_risk`, `localize_high_ai_segments`, `compare_revision_ai_risk`, `batch_scan_papers`) accept `window_mode` (`"min_reliable"` default, `"paragraph_adaptive"`, `"floor"`, `"fine"`, `"section"`), `genre` (`"auto"` default), `lexical_addon` (`false` default), and `custom_lexicon_path`, returning `generation_scores`, `hybrid_splice_alert`, `paragraph_scores`, multi-boundary `switch_points_multi` (alongside single-boundary `switch_points_summary`), native 15-channel `integrated_gradients_top5`, and `lexical_addon`.
 
 ---
 
@@ -166,7 +263,7 @@ All 4 MCP tools (`scan_paper_ai_risk`, `localize_high_ai_segments`, `compare_rev
 
 ## Responsible Use & Scope / 使用边界与负责任声明
 
-- Validated for **English, Chinese (`zh`), and Bilingual (`zh-en`)** scientific prose (`≥ 4` narrative sentences for risk triage; `≥ 24` narrative sentences required for `z_author` syntactic fingerprinting). PDF files require a selectable text layer.
+- The default HoloCadence-1D engine supports **English, Chinese (`zh`), and Bilingual (`zh-en`)** scientific prose (`≥ 4` narrative sentences for risk triage; `≥ 24` narrative sentences required for `z_author` syntactic fingerprinting). PDF files require a selectable text layer.
 - Structural cadence probabilities and wavelet splice alerts serve as **quantitative editorial triage signals**, never as standalone proof of authorship misconduct. Always combine automated diagnostics with transparent editorial review.
 
 ---
