@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "paper-ai-detector"
-version = "2.3.0"
+version = "2.3.1"
 description = "Offline CPU scientific paper structural AI-risk detector (English, Chinese, and bilingual CJK-English), genre-conformal calibrator, paragraph-adaptive Haar + Posterior-Gradient Top-K NMS hybrid localizer, optional mountable lexical bag-of-words add-on, opt-in AP-DS-HSMM localization, local Web UI, and stdio MCP server (HoloCadence-1D)."
 readme = "README.md"
 license = { file = "LICENSE" }

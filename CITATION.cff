@@ -1,8 +1,9 @@
 cff-version: 1.2.0
 message: "If you use this software or the HoloCadence-1D symbolic-spectral & Haar wavelet detector in your research, please cite our study below."
 type: software
-title: "HoloCadence-1D + AP-DS-HSMM · Paper AI Detector v2.3.0"
-version: "2.3.0"
+abstract: "Includes the anonymized 7,120-document TIFS benchmark, frozen numerical span matrices and CPU replay code for Locating Human–LLM Authorship Changes Under Evasion and Generator Shift."
+title: "HoloCadence-1D + AP-DS-HSMM · Paper AI Detector v2.3.1"
+version: "2.3.1"
 date-released: "2026-12-18"
 license: MIT
 repository-code: "https://github.com/chengqing198-lang/paper-ai-detector"
@@ -29,9 +30,9 @@ preferred-citation:
   month: 12
   publisher:
     name: Zenodo
-  version: "2.1.0"
-  doi: "10.5281/zenodo.24832556"
-  url: "https://doi.org/10.5281/zenodo.24832556"
+  version: "2.2.0"
+  doi: "10.5281/zenodo.25081672"
+  url: "https://doi.org/10.5281/zenodo.25081672"
 references:
   - type: software
     title: "One hundred twenty-six years of scientific prose reveal a post-2022 LLM structural phase transition beneath lexical evasion and institutional screening (Replication Suite v2.1.0)"

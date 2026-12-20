@@ -1,15 +1,15 @@
-# HoloCadence-1D · Paper AI Detector v2.3.0 / 科研论文词盲一维结构 AI 检测与多峰小波段落定位工具（原生支持中英文与双语混排）
+# HoloCadence-1D · Paper AI Detector v2.3.1 / 科研论文词盲一维结构 AI 检测与多峰小波段落定位工具（原生支持中英文与双语混排）
 
 <p align="center">
-  <img src="assets/cover_banner_v2.png" alt="HoloCadence-1D · Paper AI Detector v2.3.0 — 126-Year Stylistic Velocity Jump (dψ1/dt) & Symbolic-Spectral Wavelet Architecture" width="100%">
+  <img src="assets/cover_banner_v2.png" alt="HoloCadence-1D · Paper AI Detector v2.3.1 — 126-Year Stylistic Velocity Jump (dψ1/dt) & Symbolic-Spectral Wavelet Architecture" width="100%">
 </p>
 
 <p align="center">
   <em><strong>Repository Cover (<a href="assets/cover_banner_v2.pdf">Vector PDF</a>):</strong> (Left) 126-year first-order stylistic derivative <code>dψ₁/dt</code> across <code>1,065,777</code> papers (<code>1900–2026</code>, <code>29,444</code> journal × genre × modality fixed-effect cells) revealing 122 years of <code>±2σ</code> pre-LLM stationarity shattered by the <code>+0.050 SD/yr</code> (<code>z = 6.3, p = 3e−10</code>) post-2023 velocity jump; (Right) <code>HoloCadence-1D</code> content-lexicon-blind symbolic-spectral &amp; multi-peak Haar wavelet hybrid localizer (<a href="assets/cover_architecture.pdf">Architecture Vector PDF</a> · <a href="assets/cover_architecture.png">High-Res PNG</a>).</em>
 </p>
 
-[![Release](https://img.shields.io/badge/Release-v2.3.0-005C47)](https://github.com/chengqing198-lang/paper-ai-detector/releases)
-[![Preprint Concept DOI](https://img.shields.io/badge/Preprint_DOI-10.5281%2Fzenodo.24832556-0B5394)](https://doi.org/10.5281/zenodo.24832556)
+[![Release](https://img.shields.io/badge/Release-v2.3.1-005C47)](https://github.com/chengqing198-lang/paper-ai-detector/releases)
+[![Preprint version DOI](https://img.shields.io/badge/Preprint_DOI-10.5281%2Fzenodo.25081672-0B5394)](https://doi.org/10.5281/zenodo.25081672)
 [![Replication Concept DOI](https://img.shields.io/badge/Replication_DOI-10.5281%2Fzenodo.24833680-FD550A)](https://doi.org/10.5281/zenodo.24833680)
 [![License: MIT](https://img.shields.io/badge/License-MIT-4B5563)](LICENSE)
 
@@ -23,7 +23,23 @@
 python -m paper_ai_detector scan examples/sample_parity.txt --window-mode paragraph_adaptive
 ```
 
-## New in v2.3.0 · AP-DS-HSMM / AP-DS-LTT
+## Frozen TIFS benchmark in v2.3.1 / 匿名特征矩阵
+
+The [benchmark directory](benchmarks/ap_ds_hsmm_tifs_7120/README.md) pairs 7,120 anonymized document records with numerical span scores. The source archive includes the decoder, frozen weights and historical prediction masks. From the repository root, run the following on CPU with Python 3.10+ and NumPy.
+
+```sh
+python -B -m paper_ai_detector.reproduce_tifs_benchmark --parity-only
+python -B -m paper_ai_detector.reproduce_tifs_benchmark --out tifs_results
+python -B -m unittest discover -s tests -v
+```
+
+The parity test compares both thresholds on 5,320 test documents (10,640 masks). The full replay calculates Table II from historical scores and masks for R1–R8 and newly decoded R9 and R10 predictions. It also runs the matched comparisons, sham splices, signed and fixed-cut diagnostics, and paired bootstraps. The full 20-test suite needs the application's dependencies. The optional raw-text adapter remains experimental.
+
+An earlier gated run used all 400 human calibration records and the same tests. Gate removal and alternative splits were examined before final selection. Only the final selection program excluded the 240 reserved human calibration documents. The benchmark cannot establish prospective validity on a new review population.
+
+本版提供 7,120 篇文档的匿名标签、切分标记和冻结特征。仅凭这些矩阵即可在本地 CPU 回放双流模型。早期实验使用过全部 400 篇人类校准文档和相同测试集。最后的选择程序排除了其中 240 篇，该隔离不能证明整个研究过程独立。
+
+## AP-DS-HSMM / AP-DS-LTT
 
 **Gate-Free Hybrid Dual-Stream Adaptive-Profile Semi-Markov Authorship-Transition Localizer**  
 **无门控双流自适应剖面半马尔可夫作者身份转换定位器**
@@ -81,11 +97,11 @@ Provide a finite numeric `[m, 11]` matrix, either directly or as `{"span_feature
 
 ### Calibration and transfer / 校准与跨域表现
 
-The locked configuration used **240 untouched human documents** for final calibration. Under exchangeability with those controls, split conformal uses rank 229 (`q = 5.059104129560827`) with a marginal bound of **12/241 = 4.9793%**. Learn-Then-Test uses rank 234 (`q = 5.465175442182857`) with a **4.8744%** one-sided 95% upper limit under its sampling assumptions. These statements concern document alarms on the calibration population. Shifts in domain, granularity or feature extraction can change the false-positive rate (FPR).
+The locked configuration used **240 reserved human calibration documents** for final calibration. Under exchangeability with those controls, split conformal uses rank 229 (`q = 5.059104129560827`) with a marginal bound of **12/241 = 4.9793%**. Learn-Then-Test uses rank 234 (`q = 5.465175442182857`) with a **4.8744%** one-sided 95% upper limit under its sampling assumptions. These statements concern document alarms on the calibration population. Shifts in domain, granularity or feature extraction can change the false-positive rate (FPR).
 
-锁定参数后，用 240 篇未参与拟合或调参的纯人类文档校准。在可交换条件下，分割保形校准取第 229 个顺序统计量，边际误报率上界为 4.9793%。先学习后检验（LTT）取第 234 位，在相应抽样假设下，误报率的单侧 95% 置信上限为 4.8744%。这些界限针对校准总体的文档级报警，跨域、改变分段粒度或替换特征提取器后需重新验证。
+锁定参数后，用 240 篇未进入最终选择程序的保留人类文档校准。在可交换条件下，分割保形校准取第 229 个顺序统计量，边际误报率上界为 4.9793%。先学习后检验（LTT）取第 234 位，在相应抽样假设下，误报率的单侧 95% 置信上限为 4.8744%。这些界限针对校准总体的文档级报警，跨域、改变分段粒度或替换特征提取器后需重新验证。
 
-**7,120 documents** across RAID, MAGE and SeqXGPT-Bench comprise 1,200 training, 360 tuning, 240 calibration and **5,320 test** documents. Rows report held-out results. Means weight the six sets equally. H = AP-DS-HSMM, L = AP-DS-LTT, R = fine-tuned RoBERTa-DP. Both AP modes share the AUROC.  
+**7,120 documents** across RAID, MAGE and SeqXGPT-Bench comprise 1,200 training, 360 tuning, 240 calibration and **5,320 test** documents. Rows report results on previously examined test partitions. Means weight the six sets equally. H = AP-DS-HSMM, L = AP-DS-LTT, R = fine-tuned RoBERTa-DP. Both AP modes share the AUROC.  
 共 7,120 篇，其中训练 1,200 篇、调参 360 篇、校准 240 篇、测试 5,320 篇。下表仅统计测试集，各组等权平均。精确边界 F1 要求切换位置完全一致，两种 AP 模式的文档 AUROC 相同。
 
 | Test / 测试集 | n | Exact F1 H / L | AUROC | Human FPR H / L / R | Root95 L |
@@ -95,12 +111,12 @@ The locked configuration used **240 untouched human documents** for final calibr
 | RAID held-out GPT-4 & Cohere Chat / 未见生成器 | 810 | 0.4332 / 0.4004 | 0.8643 | 2.78% / 1.94% / 3.61% | 3.17% |
 | RAID adversarial evasion / 对抗规避 | 900 | 0.5030 / 0.4646 | 0.8979 | 3.33% / 1.94% / 2.78% | 3.17% |
 | MAGE wild / 开放域 | 1,000 | 0.2124 / 0.1882 | 0.6823 | 6.25% / 4.75% / 25.00% | 6.50% |
-| SeqXGPT-Bench native / 原生单句 | 900 | 0.1454 / 0.1363 | 0.6698 | 10.67% / 7.67% / 13.33% | 10.33% |
+| SeqXGPT-Bench native / 原生句级 | 900 | 0.1454 / 0.1363 | 0.6698 | 10.67% / 7.67% / 13.33% | 10.33% |
 | **Mean / 均值** | **5,320 total** | **0.4014 / 0.3778** | **0.8091** | **5.27% / 3.88% / 10.42%** | — |
 
-**Where caution matters.** Root95 is the 95th percentile of human FPR after resampling groups connected by shared source roots. Only **3/6** sets meet `Root95 ≤ 5%` for LTT, and **1/6** for H. Single-sentence SeqXGPT-Bench boundaries are particularly difficult. RoBERTa-DP scores higher on span classification (mixed-span F1 **0.5842** vs H **0.4923**), at a higher mean human FPR. On MAGE, LTT flags 19 of 400 human documents, H flags 25 and RoBERTa-DP flags 100.
+**Where caution matters.** Root95 is the 95th percentile of human FPR after resampling groups connected by shared source roots. Only **3/6** sets meet `Root95 ≤ 5%` for LTT, and **1/6** for H. Sentence-level localization on SeqXGPT-Bench is particularly difficult. RoBERTa-DP scores higher on span classification (mixed-span F1 **0.5842** vs H **0.4923**), at a higher mean human FPR. On MAGE, LTT flags 19 of 400 human documents, H flags 25 and RoBERTa-DP flags 100.
 
-**适用边界。** Root95 按共享来源聚类重采样，取纯人类文档误报率的第 95 百分位。LTT 仅有 3/6 个测试集达到 5% 以内，H 仅有 1/6 个。SeqXGPT-Bench 原生单句切分尤其困难。RoBERTa-DP 的混合文档片段 F1 较高（0.5842，相比 H 的 0.4923），平均误报率也更高。在 MAGE 的 400 篇纯人类文档中，LTT、H 和 RoBERTa-DP 分别误报 19、25 和 100 篇。
+**适用边界。** Root95 按共享来源聚类重采样，取纯人类文档误报率的第 95 百分位。LTT 仅有 3/6 个测试集达到 5% 以内，H 仅有 1/6 个。SeqXGPT-Bench 原生句级切分尤其困难。RoBERTa-DP 的混合文档片段 F1 较高（0.5842，相比 H 的 0.4923），平均误报率也更高。在 MAGE 的 400 篇纯人类文档中，LTT、H 和 RoBERTa-DP 分别误报 19、25 和 100 篇。
 
 ### MCP and experimental raw text / MCP 与实验性原文输入
 
@@ -226,7 +242,7 @@ python -B -m paper_ai_detector batch path/to/manuscripts_dir --out-dir out/batch
 
 ## 3. Agent MCP Tool Integration / 智能体 MCP 工具服务端
 
-`paper_ai_detector/mcp_server.py` provides a zero-dependency newline-delimited **JSON-RPC 2.0 Stdio MCP Server** (`serverInfo.version = "2.3.0"`, cold handshake `< 80 ms`). Configure your MCP client (see [mcp_config.example.json](mcp_config.example.json)):
+`paper_ai_detector/mcp_server.py` provides a zero-dependency newline-delimited **JSON-RPC 2.0 Stdio MCP Server** (`serverInfo.version = "2.3.1"`, cold handshake `< 80 ms`). Configure your MCP client (see [mcp_config.example.json](mcp_config.example.json)):
 
 ```json
 {
@@ -252,14 +268,14 @@ The four manuscript tools (`scan_paper_ai_risk`, `localize_high_ai_segments`, `c
 
 ---
 
-## 4. Bundled Public Benchmark: `HoloCadence-Qwen4-SegLoc-2520` (`N = 2,520` Full Texts) / 内置公开分段定位基准语料库
+## 4. Earlier paragraph benchmark / 早期段落基准
 
-`paper-ai-detector v2.1.0` bundles the complete, provenance-verified **`HoloCadence-Qwen4-SegLoc-2520`** public benchmark directly under [`benchmarks/holocadence_qwen4_segloc_2520/`](benchmarks/holocadence_qwen4_segloc_2520/README.md) (`~9.1 MB`, zero Git-LFS required):
-- **`210` paired pre-LLM (`2005–2020`) base manuscripts + `1,680` deterministic `Qwen/Qwen4-35B-A3B` fact-anchored paragraph rewrites** across `75` journals, `6` macro-disciplines × `5` genres, and `50/50` `standard_scholarly` vs. `stealth_nobuzz` prompts (`data/holocadence_qwen4_210_paired_manuscripts.jsonl`);
-- **`2,520` ready-to-evaluate spliced full-text manuscripts** spanning `12` rewrite-ratio (`0%` to `100%`) and spatial topology (`contiguous`, `prefix/suffix`, `interior sandwich`, `dispersed islands`, `odd-even alternating`) regimes with exact paragraph & sentence ground-truth labels (`data/holocadence_qwen4_2520_assembled_regimes.jsonl.gz`);
-- **One-command standalone reproduction script & mechanistic report**: [`evaluate_holocadence_segment_localization.py`](benchmarks/holocadence_qwen4_segloc_2520/evaluate_holocadence_segment_localization.py) and [`results/BENCHMARK_INTERPRETATION_REPORT.md`](benchmarks/holocadence_qwen4_segloc_2520/results/BENCHMARK_INTERPRETATION_REPORT.md).
+The lightweight distribution retains the SegLoc-2520 evaluator and results but omits the third-party full text. From the [SegLoc directory](benchmarks/holocadence_qwen4_segloc_2520/README.md), point `--data-dir` at the four authorized historical files from the v2.3.0 / Zenodo archive. The default is `./data` beside the evaluator. Missing files or SHA-256 mismatches produce a JSON diagnostic and exit 2. The independent TIFS replay needs none of these files.
 
----
+```sh
+python -B evaluate_holocadence_segment_localization.py --data-dir /path/to/historical/data --check-manifest
+python -B evaluate_holocadence_segment_localization.py --data-dir /path/to/historical/data --workers 8 --out-subdir replay
+```
 
 ## Responsible Use & Scope / 使用边界与负责任声明
 
@@ -278,8 +294,8 @@ The four manuscript tools (`scan_paper_ai_risk`, `localize_high_ai_segments`, `c
   month        = dec,
   publisher    = {Zenodo},
   version      = {2.2.0},
-  doi          = {10.5281/zenodo.24832556},
-  url          = {https://doi.org/10.5281/zenodo.24832556}
+  doi          = {10.5281/zenodo.25081672},
+  url          = {https://doi.org/10.5281/zenodo.25081672}
 }
 ```
 
