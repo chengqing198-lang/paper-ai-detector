@@ -1,0 +1,34 @@
+[
+  {
+    "design": "matched",
+    "kind": "HH",
+    "n": 1000,
+    "alarms": 40,
+    "with_cut": 40,
+    "predicted": 114,
+    "multi_domain": 0,
+    "joins": 3000,
+    "hits": 58,
+    "domain": 0,
+    "generator": 0,
+    "split": 0,
+    "attack": 0,
+    "hit_rate": 0.019333333333333334
+  },
+  {
+    "design": "matched",
+    "kind": "MM",
+    "n": 1000,
+    "alarms": 399,
+    "with_cut": 383,
+    "predicted": 958,
+    "multi_domain": 0,
+    "joins": 3000,
+    "hits": 494,
+    "domain": 0,
+    "generator": 0,
+    "split": 0,
+    "attack": 0,
+    "hit_rate": 0.16466666666666666
+  }
+]

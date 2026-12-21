@@ -1,0 +1,92 @@
+[
+  {
+    "design": "in_mixture",
+    "kind": "HH",
+    "cross_domain": 0,
+    "cross_generator": 0,
+    "joins": 358,
+    "hits": 22,
+    "hit_rate": 0.061452513966480445
+  },
+  {
+    "design": "in_mixture",
+    "kind": "MM",
+    "cross_domain": 0,
+    "cross_generator": 0,
+    "joins": 493,
+    "hits": 60,
+    "hit_rate": 0.12170385395537525
+  },
+  {
+    "design": "matched",
+    "kind": "HH",
+    "cross_domain": 0,
+    "cross_generator": 0,
+    "joins": 3000,
+    "hits": 58,
+    "hit_rate": 0.019333333333333334
+  },
+  {
+    "design": "matched",
+    "kind": "MM",
+    "cross_domain": 0,
+    "cross_generator": 0,
+    "joins": 3000,
+    "hits": 494,
+    "hit_rate": 0.16466666666666666
+  },
+  {
+    "design": "pooled",
+    "kind": "HH",
+    "cross_domain": 0,
+    "cross_generator": 0,
+    "joins": 260,
+    "hits": 7,
+    "hit_rate": 0.026923076923076925
+  },
+  {
+    "design": "pooled",
+    "kind": "HH",
+    "cross_domain": 1,
+    "cross_generator": 0,
+    "joins": 2740,
+    "hits": 62,
+    "hit_rate": 0.022627737226277374
+  },
+  {
+    "design": "pooled",
+    "kind": "MM",
+    "cross_domain": 0,
+    "cross_generator": 0,
+    "joins": 46,
+    "hits": 8,
+    "hit_rate": 0.17391304347826086
+  },
+  {
+    "design": "pooled",
+    "kind": "MM",
+    "cross_domain": 0,
+    "cross_generator": 1,
+    "joins": 209,
+    "hits": 54,
+    "hit_rate": 0.2583732057416268
+  },
+  {
+    "design": "pooled",
+    "kind": "MM",
+    "cross_domain": 1,
+    "cross_generator": 0,
+    "joins": 240,
+    "hits": 60,
+    "hit_rate": 0.25
+  },
+  {
+    "design": "pooled",
+    "kind": "MM",
+    "cross_domain": 1,
+    "cross_generator": 1,
+    "joins": 2505,
+    "hits": 763,
+    "hit_rate": 0.30459081836327345
+  }
+]

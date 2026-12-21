@@ -1,0 +1,5 @@
+design,kind,n,alarms,with_cut,predicted,multi_domain,joins,hits,domain,generator,split,attack,hit_rate
+pooled,HH,1000,54,54,131,981,3000,69,2740,0,2429,0,0.023
+pooled,MM,1000,562,552,1475,991,3000,885,2745,2714,2399,1129,0.295
+matched,HH,1000,40,40,114,0,3000,58,0,0,0,0,0.019333333333333334
+matched,MM,1000,399,383,958,0,3000,494,0,0,0,0,0.16466666666666666
