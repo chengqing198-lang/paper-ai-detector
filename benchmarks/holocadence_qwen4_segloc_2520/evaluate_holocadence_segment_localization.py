@@ -24,13 +24,56 @@ os.environ.setdefault("OMP_NUM_THREADS", "1")
 os.environ.setdefault("MKL_NUM_THREADS", "1")
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 
+BENCH_DIR = Path(__file__).resolve().parent
+
+def preflight():
+    ap = argparse.ArgumentParser()
+    default_w = min(16, max(4, (os.cpu_count() or 8) - 4))
+    ap.add_argument("--workers", type=int, default=default_w)
+    ap.add_argument("--min-papers", type=int, default=30)
+    ap.add_argument("--out-subdir", type=str, default="tables")
+    ap.add_argument("--data-dir", type=Path, default=BENCH_DIR / "data",
+                    help="Historical SegLoc directory (default ./data beside this script)")
+    ap.add_argument("--check-manifest", action="store_true", help="Verify all four files and exit")
+    args = ap.parse_args()
+    report = dict(data_dir=str(args.data_dir), missing=[], mismatched=[], verified=[])
+    try:
+        lines = (BENCH_DIR / "SOURCE_DATA_SHA256.txt").read_text(encoding="utf8").splitlines()
+        hashes = {}
+        for line in lines:
+            digest, name = line.split("  ", 1)
+            if len(digest)!=64 or name!="data/"+Path(name).name:
+                raise ValueError("Invalid historical manifest")
+            hashes[Path(name).name] = digest
+        if len(hashes)!=4 or len(lines)!=4:
+            raise ValueError("Expected four historical checksums")
+        for name, digest in hashes.items():
+            path = args.data_dir / name
+            if not path.is_file():
+                report["missing"].append(name)
+            elif hashlib.sha256(path.read_bytes()).hexdigest()!=digest:
+                report["mismatched"].append(name)
+            else:
+                report["verified"].append(name)
+    except (OSError, ValueError) as exc:
+        report["error"] = str(exc)
+    if len(report["verified"])!=4:
+        report.update(status="ERROR", action="The lightweight checkout omits third-party full text. Supply --data-dir <path> pointing to the authorized v2.3.0 / Zenodo historical SegLoc data directory and retry --check-manifest against SOURCE_DATA_SHA256.txt.")
+        print(json.dumps(report), file=sys.stderr)
+        raise SystemExit(2)
+    if args.check_manifest:
+        print(json.dumps(dict(report, status="PASS")))
+        raise SystemExit(0)
+    return args
+
+
+if __name__ == "__main__":
+    cli_args = preflight()
+
 import numpy as np
-from sklearn.metrics import roc_auc_score
 import torch
 import torch.nn.functional as F
 
-BENCH_DIR = Path(__file__).resolve().parent
-DATA_DIR = BENCH_DIR / "data"
 TABLES_DIR = BENCH_DIR / "results"
 
 
@@ -74,6 +117,27 @@ REGIMES = [
 ]
 
 WINDOW_PRESETS = ("floor", "fine", "min_reliable", "section")
+
+
+def roc_auc_score(y_true, y_score) -> float:
+    """Binary Mann-Whitney AUROC, with the higher label as positive."""
+    labels = np.asarray(y_true)
+    scores = np.asarray(y_score)
+    if scores.ndim != 1 or labels.shape != scores.shape:
+        raise ValueError("Expected equally sized vectors")
+    classes = np.unique(labels)
+    if classes.size != 2 or not np.isfinite(scores).all():
+        raise ValueError("Expected two classes and finite scores")
+
+    order = np.argsort(scores, kind="stable")
+    ordered = scores[order]
+    # A tie block [start, end) has mean one-based rank (start + 1 + end) / 2.
+    edges = np.r_[0, np.flatnonzero(ordered[1:] != ordered[:-1]) + 1, scores.size]
+    ranks = np.repeat((edges[:-1] + 1.0 + edges[1:]) / 2, np.diff(edges))
+    positive = labels[order] == classes[1]
+    n_pos = int(positive.sum())
+    u = ranks[positive].sum() - n_pos * (n_pos + 1) / 2
+    return float(u / (n_pos * (scores.size - n_pos)))
 
 
 def safe_auroc(y_true: list[int], y_score: list[float]) -> float | None:
@@ -441,19 +505,12 @@ def finalize_complete_prose(txt: str) -> str:
     return s + "."
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    default_w = min(16, max(4, (os.cpu_count() or 8) - 4))
-    ap.add_argument("--workers", type=int, default=default_w)
-    ap.add_argument("--min-papers", type=int, default=30)
-    ap.add_argument("--out-subdir", type=str, default="tables")
-    args = ap.parse_args()
-
+def main(args):
     out_tables_dir = BENCH_DIR / args.out_subdir
     t0 = time.perf_counter()
-    base_doc = json.loads((DATA_DIR / "pre_llm_210_base_manuscripts.json").read_text(encoding="utf-8"))
+    base_doc = json.loads((args.data_dir / "pre_llm_210_base_manuscripts.json").read_text(encoding="utf-8"))
     rew_map = {}
-    with (DATA_DIR / "qwen4_rewritten_paragraphs_1680.jsonl").open("r", encoding="utf-8") as f:
+    with (args.data_dir / "qwen4_rewritten_paragraphs_1680.jsonl").open("r", encoding="utf-8") as f:
         for line in f:
             if line.strip():
                 obj = json.loads(line)
@@ -695,4 +752,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    main(cli_args)
