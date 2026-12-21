@@ -2,7 +2,7 @@
 import os
 from pathlib import Path
 
-__version__ = "2.3.0"
+__version__ = "2.3.1"
 
 ROOT = Path(__file__).resolve().parent.parent
 ARTIFACTS = ROOT / "artifacts"
