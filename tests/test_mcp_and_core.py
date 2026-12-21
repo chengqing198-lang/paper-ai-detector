@@ -108,7 +108,7 @@ class PortableReleaseV200Tests(unittest.TestCase):
 
     def test_v22_exact_backward_parity(self):
         res = scan(read_document(PARITY), discipline="CompAI", window_mode="min_reliable", engine_mode="v22")
-        self.assertEqual(res["version"], "2.3.0")
+        self.assertEqual(res["version"], "2.3.1")
         self.assertEqual(res["language"], "en")
         self.assertEqual(res["model"], "ProseShield v2.2")
         self.assertEqual(res["document_level"]["routed_ai_prob"], 0.7989975984226928)
@@ -426,7 +426,7 @@ class PortableReleaseV200Tests(unittest.TestCase):
                 self.assertEqual(resp.status, 200)
                 health = json.loads(resp.read().decode("utf-8"))
                 self.assertEqual(health["status"], "ok")
-                self.assertEqual(health["version"], "2.3.0")
+                self.assertEqual(health["version"], "2.3.1")
                 self.assertEqual(health["default_engine"], "v30")
 
             body = json.dumps({
