@@ -1,0 +1,548 @@
+[
+  {
+    "suite": "raid_indomain_test",
+    "field": "domain",
+    "omitted": "abstracts",
+    "n": 432,
+    "exact": 0.14457790186664687
+  },
+  {
+    "suite": "raid_indomain_test",
+    "field": "domain",
+    "omitted": "books",
+    "n": 432,
+    "exact": 0.1545948650724207
+  },
+  {
+    "suite": "raid_indomain_test",
+    "field": "domain",
+    "omitted": "news",
+    "n": 432,
+    "exact": 0.15863088330503405
+  },
+  {
+    "suite": "raid_indomain_test",
+    "field": "domain",
+    "omitted": "reddit",
+    "n": 432,
+    "exact": 0.1633007336678658
+  },
+  {
+    "suite": "raid_indomain_test",
+    "field": "domain",
+    "omitted": "wiki",
+    "n": 432,
+    "exact": 0.1770239742017058
+  },
+  {
+    "suite": "raid_indomain_test",
+    "field": "generator",
+    "omitted": "llama-chat",
+    "n": 405,
+    "exact": 0.1506230504936551
+  },
+  {
+    "suite": "raid_indomain_test",
+    "field": "generator",
+    "omitted": "mistral-chat",
+    "n": 405,
+    "exact": 0.1675650879266548
+  },
+  {
+    "suite": "raid_indomain_test",
+    "field": "generator",
+    "omitted": "mpt",
+    "n": 405,
+    "exact": 0.15701796140270946
+  },
+  {
+    "suite": "raid_indomain_test",
+    "field": "generator",
+    "omitted": "mpt-chat",
+    "n": 405,
+    "exact": 0.16441415588047448
+  },
+  {
+    "suite": "raid_adversarial_test",
+    "field": "domain",
+    "omitted": "abstracts",
+    "n": 435,
+    "exact": 0.15418492100848452
+  },
+  {
+    "suite": "raid_adversarial_test",
+    "field": "domain",
+    "omitted": "books",
+    "n": 430,
+    "exact": 0.18385723452290398
+  },
+  {
+    "suite": "raid_adversarial_test",
+    "field": "domain",
+    "omitted": "news",
+    "n": 433,
+    "exact": 0.19459980725084663
+  },
+  {
+    "suite": "raid_adversarial_test",
+    "field": "domain",
+    "omitted": "reddit",
+    "n": 433,
+    "exact": 0.2091948202745263
+  },
+  {
+    "suite": "raid_adversarial_test",
+    "field": "domain",
+    "omitted": "wiki",
+    "n": 429,
+    "exact": 0.22232109418609042
+  },
+  {
+    "suite": "raid_adversarial_test",
+    "field": "generator",
+    "omitted": "llama-chat",
+    "n": 401,
+    "exact": 0.18398701554972635
+  },
+  {
+    "suite": "raid_adversarial_test",
+    "field": "generator",
+    "omitted": "mistral-chat",
+    "n": 404,
+    "exact": 0.19308633524428853
+  },
+  {
+    "suite": "raid_adversarial_test",
+    "field": "generator",
+    "omitted": "mpt",
+    "n": 407,
+    "exact": 0.21903537119568917
+  },
+  {
+    "suite": "raid_adversarial_test",
+    "field": "generator",
+    "omitted": "mpt-chat",
+    "n": 408,
+    "exact": 0.17699586223682612
+  },
+  {
+    "suite": "raid_ood_generator_test",
+    "field": "domain",
+    "omitted": "abstracts",
+    "n": 400,
+    "exact": 0.1660127981119036
+  },
+  {
+    "suite": "raid_ood_generator_test",
+    "field": "domain",
+    "omitted": "books",
+    "n": 350,
+    "exact": 0.16819659724389902
+  },
+  {
+    "suite": "raid_ood_generator_test",
+    "field": "domain",
+    "omitted": "news",
+    "n": 350,
+    "exact": 0.2228111744799583
+  },
+  {
+    "suite": "raid_ood_generator_test",
+    "field": "domain",
+    "omitted": "reddit",
+    "n": 350,
+    "exact": 0.18902059220006506
+  },
+  {
+    "suite": "raid_ood_generator_test",
+    "field": "domain",
+    "omitted": "wiki",
+    "n": 350,
+    "exact": 0.25917792208056656
+  },
+  {
+    "suite": "raid_ood_generator_test",
+    "field": "generator",
+    "omitted": "cohere-chat",
+    "n": 250,
+    "exact": 0.25774486917615014
+  },
+  {
+    "suite": "raid_ood_generator_test",
+    "field": "generator",
+    "omitted": "gpt4",
+    "n": 200,
+    "exact": 0.12743233311568902
+  },
+  {
+    "suite": "raid_ood_domain_test",
+    "field": "domain",
+    "omitted": "poetry",
+    "n": 299,
+    "exact": 0.10380100493805772
+  },
+  {
+    "suite": "raid_ood_domain_test",
+    "field": "domain",
+    "omitted": "recipes",
+    "n": 301,
+    "exact": 0.14495396929634358
+  },
+  {
+    "suite": "raid_ood_domain_test",
+    "field": "domain",
+    "omitted": "reviews",
+    "n": 300,
+    "exact": 0.005719870589031839
+  },
+  {
+    "suite": "raid_ood_domain_test",
+    "field": "generator",
+    "omitted": "llama-chat",
+    "n": 338,
+    "exact": 0.08282980708873383
+  },
+  {
+    "suite": "raid_ood_domain_test",
+    "field": "generator",
+    "omitted": "mistral-chat",
+    "n": 337,
+    "exact": 0.10168178075596085
+  },
+  {
+    "suite": "raid_ood_domain_test",
+    "field": "generator",
+    "omitted": "mpt",
+    "n": 337,
+    "exact": 0.09440007060588679
+  },
+  {
+    "suite": "raid_ood_domain_test",
+    "field": "generator",
+    "omitted": "mpt-chat",
+    "n": 338,
+    "exact": 0.08004367617237906
+  },
+  {
+    "suite": "mage_wild_test",
+    "field": "domain",
+    "omitted": "cmv",
+    "n": 524,
+    "exact": 0.05294607320981798
+  },
+  {
+    "suite": "mage_wild_test",
+    "field": "domain",
+    "omitted": "eli5",
+    "n": 525,
+    "exact": 0.07720751608393231
+  },
+  {
+    "suite": "mage_wild_test",
+    "field": "domain",
+    "omitted": "hswag",
+    "n": 523,
+    "exact": 0.06276436982627959
+  },
+  {
+    "suite": "mage_wild_test",
+    "field": "domain",
+    "omitted": "roct",
+    "n": 521,
+    "exact": 0.07734961270686816
+  },
+  {
+    "suite": "mage_wild_test",
+    "field": "domain",
+    "omitted": "squad",
+    "n": 537,
+    "exact": 0.06483463979699047
+  },
+  {
+    "suite": "mage_wild_test",
+    "field": "domain",
+    "omitted": "wp",
+    "n": 520,
+    "exact": 0.06158045725099229
+  },
+  {
+    "suite": "mage_wild_test",
+    "field": "domain",
+    "omitted": "xsum",
+    "n": 517,
+    "exact": 0.05637309220926967
+  },
+  {
+    "suite": "mage_wild_test",
+    "field": "domain",
+    "omitted": "yelp",
+    "n": 533,
+    "exact": 0.06158226856720894
+  },
+  {
+    "suite": "mage_wild_test",
+    "field": "generator",
+    "omitted": "continuation_13b",
+    "n": 582,
+    "exact": 0.06556179087943989
+  },
+  {
+    "suite": "mage_wild_test",
+    "field": "generator",
+    "omitted": "continuation_30b",
+    "n": 580,
+    "exact": 0.06254612687967034
+  },
+  {
+    "suite": "mage_wild_test",
+    "field": "generator",
+    "omitted": "continuation_65b",
+    "n": 583,
+    "exact": 0.06187564522985364
+  },
+  {
+    "suite": "mage_wild_test",
+    "field": "generator",
+    "omitted": "continuation_7b",
+    "n": 581,
+    "exact": 0.06238047035185887
+  },
+  {
+    "suite": "mage_wild_test",
+    "field": "generator",
+    "omitted": "continuation_bloom_7b",
+    "n": 580,
+    "exact": 0.06507322932722331
+  },
+  {
+    "suite": "mage_wild_test",
+    "field": "generator",
+    "omitted": "continuation_flan_t5_base",
+    "n": 581,
+    "exact": 0.06258008489177758
+  },
+  {
+    "suite": "mage_wild_test",
+    "field": "generator",
+    "omitted": "continuation_flan_t5_large",
+    "n": 582,
+    "exact": 0.06672476619118367
+  },
+  {
+    "suite": "mage_wild_test",
+    "field": "generator",
+    "omitted": "continuation_flan_t5_small",
+    "n": 581,
+    "exact": 0.0661743856614222
+  },
+  {
+    "suite": "mage_wild_test",
+    "field": "generator",
+    "omitted": "continuation_flan_t5_xl",
+    "n": 582,
+    "exact": 0.06689553781798868
+  },
+  {
+    "suite": "mage_wild_test",
+    "field": "generator",
+    "omitted": "continuation_flan_t5_xxl",
+    "n": 580,
+    "exact": 0.06286028718163714
+  },
+  {
+    "suite": "mage_wild_test",
+    "field": "generator",
+    "omitted": "continuation_glm130b",
+    "n": 579,
+    "exact": 0.06168120534668753
+  },
+  {
+    "suite": "mage_wild_test",
+    "field": "generator",
+    "omitted": "continuation_gpt-3.5-trubo",
+    "n": 582,
+    "exact": 0.06315488214685197
+  },
+  {
+    "suite": "mage_wild_test",
+    "field": "generator",
+    "omitted": "continuation_gpt_j",
+    "n": 581,
+    "exact": 0.06866620518367642
+  },
+  {
+    "suite": "mage_wild_test",
+    "field": "generator",
+    "omitted": "continuation_gpt_neox",
+    "n": 580,
+    "exact": 0.06209734834302963
+  },
+  {
+    "suite": "mage_wild_test",
+    "field": "generator",
+    "omitted": "continuation_opt_1.3b",
+    "n": 582,
+    "exact": 0.06674947971139253
+  },
+  {
+    "suite": "mage_wild_test",
+    "field": "generator",
+    "omitted": "continuation_opt_125m",
+    "n": 582,
+    "exact": 0.0657191328934967
+  },
+  {
+    "suite": "mage_wild_test",
+    "field": "generator",
+    "omitted": "continuation_opt_13b",
+    "n": 582,
+    "exact": 0.06723085013280924
+  },
+  {
+    "suite": "mage_wild_test",
+    "field": "generator",
+    "omitted": "continuation_opt_2.7b",
+    "n": 583,
+    "exact": 0.06579081707495968
+  },
+  {
+    "suite": "mage_wild_test",
+    "field": "generator",
+    "omitted": "continuation_opt_30b",
+    "n": 581,
+    "exact": 0.06529497361255396
+  },
+  {
+    "suite": "mage_wild_test",
+    "field": "generator",
+    "omitted": "continuation_opt_350m",
+    "n": 580,
+    "exact": 0.06350910550857652
+  },
+  {
+    "suite": "mage_wild_test",
+    "field": "generator",
+    "omitted": "continuation_opt_6.7b",
+    "n": 581,
+    "exact": 0.06754858845226275
+  },
+  {
+    "suite": "mage_wild_test",
+    "field": "generator",
+    "omitted": "continuation_opt_iml_30b",
+    "n": 580,
+    "exact": 0.06595938229367698
+  },
+  {
+    "suite": "mage_wild_test",
+    "field": "generator",
+    "omitted": "continuation_opt_iml_max_1.3b",
+    "n": 580,
+    "exact": 0.06714545016541168
+  },
+  {
+    "suite": "mage_wild_test",
+    "field": "generator",
+    "omitted": "continuation_t0_11b",
+    "n": 579,
+    "exact": 0.06762171146671495
+  },
+  {
+    "suite": "mage_wild_test",
+    "field": "generator",
+    "omitted": "continuation_t0_3b",
+    "n": 581,
+    "exact": 0.05851651971652658
+  },
+  {
+    "suite": "mage_wild_test",
+    "field": "generator",
+    "omitted": "continuation_text-davinci-002",
+    "n": 581,
+    "exact": 0.06709141624245951
+  },
+  {
+    "suite": "mage_wild_test",
+    "field": "generator",
+    "omitted": "continuation_text-davinci-003",
+    "n": 581,
+    "exact": 0.06594672460546683
+  },
+  {
+    "suite": "mage_wild_test",
+    "field": "generator",
+    "omitted": "specified_gpt-3.5-trubo",
+    "n": 588,
+    "exact": 0.06007564191176917
+  },
+  {
+    "suite": "mage_wild_test",
+    "field": "generator",
+    "omitted": "specified_text-davinci-002",
+    "n": 584,
+    "exact": 0.06183947772657453
+  },
+  {
+    "suite": "mage_wild_test",
+    "field": "generator",
+    "omitted": "specified_text-davinci-003",
+    "n": 583,
+    "exact": 0.06080007784974428
+  },
+  {
+    "suite": "mage_wild_test",
+    "field": "generator",
+    "omitted": "topical_gpt-3.5-trubo",
+    "n": 586,
+    "exact": 0.053189753320683125
+  },
+  {
+    "suite": "mage_wild_test",
+    "field": "generator",
+    "omitted": "topical_text-davinci-002",
+    "n": 586,
+    "exact": 0.07207242795220176
+  },
+  {
+    "suite": "mage_wild_test",
+    "field": "generator",
+    "omitted": "topical_text-davinci-003",
+    "n": 586,
+    "exact": 0.06264809761179907
+  },
+  {
+    "suite": "seqxgpt_native_test",
+    "field": "generator",
+    "omitted": "gpt2",
+    "n": 480,
+    "exact": 0.0910474536562989
+  },
+  {
+    "suite": "seqxgpt_native_test",
+    "field": "generator",
+    "omitted": "gpt3re",
+    "n": 480,
+    "exact": 0.09268068584300301
+  },
+  {
+    "suite": "seqxgpt_native_test",
+    "field": "generator",
+    "omitted": "gptj",
+    "n": 480,
+    "exact": 0.07710737303342091
+  },
+  {
+    "suite": "seqxgpt_native_test",
+    "field": "generator",
+    "omitted": "gptneo",
+    "n": 480,
+    "exact": 0.09471533509542883
+  },
+  {
+    "suite": "seqxgpt_native_test",
+    "field": "generator",
+    "omitted": "llama",
+    "n": 480,
+    "exact": 0.0915429198305544
+  }
+]

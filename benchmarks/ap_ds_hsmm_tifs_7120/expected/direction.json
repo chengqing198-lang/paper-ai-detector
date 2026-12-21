@@ -1,0 +1,1202 @@
+[
+  {
+    "model": 1,
+    "suite": "raid_indomain_test",
+    "to_machine": 0,
+    "tp": 124,
+    "actual": 823,
+    "predicted": 206,
+    "f1": 0.24101068999028183,
+    "combined": 0.25866276232308444
+  },
+  {
+    "model": 1,
+    "suite": "raid_indomain_test",
+    "to_machine": 1,
+    "tp": 141,
+    "actual": 797,
+    "predicted": 223,
+    "f1": 0.27647058823529413,
+    "combined": 0.25866276232308444
+  },
+  {
+    "model": 1,
+    "suite": "raid_adversarial_test",
+    "to_machine": 0,
+    "tp": 92,
+    "actual": 824,
+    "predicted": 143,
+    "f1": 0.19027921406411583,
+    "combined": 0.19885476314419573
+  },
+  {
+    "model": 1,
+    "suite": "raid_adversarial_test",
+    "to_machine": 1,
+    "tp": 99,
+    "actual": 796,
+    "predicted": 158,
+    "f1": 0.20754716981132076,
+    "combined": 0.19885476314419573
+  },
+  {
+    "model": 1,
+    "suite": "raid_ood_generator_test",
+    "to_machine": 0,
+    "tp": 44,
+    "actual": 682,
+    "predicted": 82,
+    "f1": 0.11518324607329843,
+    "combined": 0.11454904542462147
+  },
+  {
+    "model": 1,
+    "suite": "raid_ood_generator_test",
+    "to_machine": 1,
+    "tp": 43,
+    "actual": 668,
+    "predicted": 87,
+    "f1": 0.11390728476821192,
+    "combined": 0.11454904542462147
+  },
+  {
+    "model": 1,
+    "suite": "raid_ood_domain_test",
+    "to_machine": 0,
+    "tp": 54,
+    "actual": 674,
+    "predicted": 90,
+    "f1": 0.14136125654450263,
+    "combined": 0.15344938749194068
+  },
+  {
+    "model": 1,
+    "suite": "raid_ood_domain_test",
+    "to_machine": 1,
+    "tp": 65,
+    "actual": 676,
+    "predicted": 111,
+    "f1": 0.16518424396442186,
+    "combined": 0.15344938749194068
+  },
+  {
+    "model": 1,
+    "suite": "mage_wild_test",
+    "to_machine": 0,
+    "tp": 29,
+    "actual": 911,
+    "predicted": 84,
+    "f1": 0.05829145728643216,
+    "combined": 0.048656867714140906
+  },
+  {
+    "model": 1,
+    "suite": "mage_wild_test",
+    "to_machine": 1,
+    "tp": 19,
+    "actual": 889,
+    "predicted": 89,
+    "f1": 0.03885480572597137,
+    "combined": 0.048656867714140906
+  },
+  {
+    "model": 1,
+    "suite": "seqxgpt_native_test",
+    "to_machine": 0,
+    "tp": 0,
+    "actual": 0,
+    "predicted": 122,
+    "f1": 0.0,
+    "combined": 0.030303030303030304
+  },
+  {
+    "model": 1,
+    "suite": "seqxgpt_native_test",
+    "to_machine": 1,
+    "tp": 13,
+    "actual": 600,
+    "predicted": 136,
+    "f1": 0.035326086956521736,
+    "combined": 0.030303030303030304
+  },
+  {
+    "model": 2,
+    "suite": "raid_indomain_test",
+    "to_machine": 0,
+    "tp": 16,
+    "actual": 823,
+    "predicted": 29,
+    "f1": 0.03755868544600939,
+    "combined": 0.028863499699338546
+  },
+  {
+    "model": 2,
+    "suite": "raid_indomain_test",
+    "to_machine": 1,
+    "tp": 8,
+    "actual": 797,
+    "predicted": 14,
+    "f1": 0.01972872996300863,
+    "combined": 0.028863499699338546
+  },
+  {
+    "model": 2,
+    "suite": "raid_adversarial_test",
+    "to_machine": 0,
+    "tp": 7,
+    "actual": 824,
+    "predicted": 7,
+    "f1": 0.01684717208182912,
+    "combined": 0.011049723756906077
+  },
+  {
+    "model": 2,
+    "suite": "raid_adversarial_test",
+    "to_machine": 1,
+    "tp": 2,
+    "actual": 796,
+    "predicted": 2,
+    "f1": 0.005012531328320802,
+    "combined": 0.011049723756906077
+  },
+  {
+    "model": 2,
+    "suite": "raid_ood_generator_test",
+    "to_machine": 0,
+    "tp": 5,
+    "actual": 682,
+    "predicted": 10,
+    "f1": 0.014450867052023121,
+    "combined": 0.021834061135371178
+  },
+  {
+    "model": 2,
+    "suite": "raid_ood_generator_test",
+    "to_machine": 1,
+    "tp": 10,
+    "actual": 668,
+    "predicted": 14,
+    "f1": 0.02932551319648094,
+    "combined": 0.021834061135371178
+  },
+  {
+    "model": 2,
+    "suite": "raid_ood_domain_test",
+    "to_machine": 0,
+    "tp": 2,
+    "actual": 674,
+    "predicted": 4,
+    "f1": 0.0058997050147492625,
+    "combined": 0.008830022075055188
+  },
+  {
+    "model": 2,
+    "suite": "raid_ood_domain_test",
+    "to_machine": 1,
+    "tp": 4,
+    "actual": 676,
+    "predicted": 5,
+    "f1": 0.011747430249632892,
+    "combined": 0.008830022075055188
+  },
+  {
+    "model": 2,
+    "suite": "mage_wild_test",
+    "to_machine": 0,
+    "tp": 1,
+    "actual": 911,
+    "predicted": 2,
+    "f1": 0.002190580503833516,
+    "combined": 0.006640841173215274
+  },
+  {
+    "model": 2,
+    "suite": "mage_wild_test",
+    "to_machine": 1,
+    "tp": 5,
+    "actual": 889,
+    "predicted": 5,
+    "f1": 0.011185682326621925,
+    "combined": 0.006640841173215274
+  },
+  {
+    "model": 2,
+    "suite": "seqxgpt_native_test",
+    "to_machine": 0,
+    "tp": 0,
+    "actual": 0,
+    "predicted": 3,
+    "f1": 0.0,
+    "combined": 0.04133545310015898
+  },
+  {
+    "model": 2,
+    "suite": "seqxgpt_native_test",
+    "to_machine": 1,
+    "tp": 13,
+    "actual": 600,
+    "predicted": 26,
+    "f1": 0.04153354632587859,
+    "combined": 0.04133545310015898
+  },
+  {
+    "model": 3,
+    "suite": "raid_indomain_test",
+    "to_machine": 0,
+    "tp": 131,
+    "actual": 823,
+    "predicted": 226,
+    "f1": 0.24976167778836988,
+    "combined": 0.2547584187408492
+  },
+  {
+    "model": 3,
+    "suite": "raid_indomain_test",
+    "to_machine": 1,
+    "tp": 130,
+    "actual": 797,
+    "predicted": 203,
+    "f1": 0.26,
+    "combined": 0.2547584187408492
+  },
+  {
+    "model": 3,
+    "suite": "raid_adversarial_test",
+    "to_machine": 0,
+    "tp": 58,
+    "actual": 824,
+    "predicted": 95,
+    "f1": 0.12622415669205658,
+    "combined": 0.11986681465038845
+  },
+  {
+    "model": 3,
+    "suite": "raid_adversarial_test",
+    "to_machine": 1,
+    "tp": 50,
+    "actual": 796,
+    "predicted": 87,
+    "f1": 0.11325028312570781,
+    "combined": 0.11986681465038845
+  },
+  {
+    "model": 3,
+    "suite": "raid_ood_generator_test",
+    "to_machine": 0,
+    "tp": 66,
+    "actual": 682,
+    "predicted": 97,
+    "f1": 0.16944801026957637,
+    "combined": 0.1860166773572803
+  },
+  {
+    "model": 3,
+    "suite": "raid_ood_generator_test",
+    "to_machine": 1,
+    "tp": 79,
+    "actual": 668,
+    "predicted": 112,
+    "f1": 0.20256410256410257,
+    "combined": 0.1860166773572803
+  },
+  {
+    "model": 3,
+    "suite": "raid_ood_domain_test",
+    "to_machine": 0,
+    "tp": 106,
+    "actual": 674,
+    "predicted": 176,
+    "f1": 0.24941176470588236,
+    "combined": 0.2336283185840708
+  },
+  {
+    "model": 3,
+    "suite": "raid_ood_domain_test",
+    "to_machine": 1,
+    "tp": 92,
+    "actual": 676,
+    "predicted": 169,
+    "f1": 0.21775147928994082,
+    "combined": 0.2336283185840708
+  },
+  {
+    "model": 3,
+    "suite": "mage_wild_test",
+    "to_machine": 0,
+    "tp": 41,
+    "actual": 911,
+    "predicted": 81,
+    "f1": 0.08266129032258064,
+    "combined": 0.08730964467005076
+  },
+  {
+    "model": 3,
+    "suite": "mage_wild_test",
+    "to_machine": 1,
+    "tp": 45,
+    "actual": 889,
+    "predicted": 89,
+    "f1": 0.09202453987730061,
+    "combined": 0.08730964467005076
+  },
+  {
+    "model": 3,
+    "suite": "seqxgpt_native_test",
+    "to_machine": 0,
+    "tp": 0,
+    "actual": 0,
+    "predicted": 309,
+    "f1": 0.0,
+    "combined": 0.15246636771300448
+  },
+  {
+    "model": 3,
+    "suite": "seqxgpt_native_test",
+    "to_machine": 1,
+    "tp": 102,
+    "actual": 600,
+    "predicted": 429,
+    "f1": 0.19825072886297376,
+    "combined": 0.15246636771300448
+  },
+  {
+    "model": 4,
+    "suite": "raid_indomain_test",
+    "to_machine": 0,
+    "tp": 301,
+    "actual": 823,
+    "predicted": 507,
+    "f1": 0.45263157894736844,
+    "combined": 0.4920696324951644
+  },
+  {
+    "model": 4,
+    "suite": "raid_indomain_test",
+    "to_machine": 1,
+    "tp": 335,
+    "actual": 797,
+    "predicted": 458,
+    "f1": 0.5338645418326693,
+    "combined": 0.4920696324951644
+  },
+  {
+    "model": 4,
+    "suite": "raid_adversarial_test",
+    "to_machine": 0,
+    "tp": 142,
+    "actual": 824,
+    "predicted": 247,
+    "f1": 0.26517273576097106,
+    "combined": 0.2844909609895338
+  },
+  {
+    "model": 4,
+    "suite": "raid_adversarial_test",
+    "to_machine": 1,
+    "tp": 157,
+    "actual": 796,
+    "predicted": 235,
+    "f1": 0.30455868089233756,
+    "combined": 0.2844909609895338
+  },
+  {
+    "model": 4,
+    "suite": "raid_ood_generator_test",
+    "to_machine": 0,
+    "tp": 80,
+    "actual": 682,
+    "predicted": 139,
+    "f1": 0.19488428745432398,
+    "combined": 0.2082057562767912
+  },
+  {
+    "model": 4,
+    "suite": "raid_ood_generator_test",
+    "to_machine": 1,
+    "tp": 90,
+    "actual": 668,
+    "predicted": 144,
+    "f1": 0.22167487684729065,
+    "combined": 0.2082057562767912
+  },
+  {
+    "model": 4,
+    "suite": "raid_ood_domain_test",
+    "to_machine": 0,
+    "tp": 146,
+    "actual": 674,
+    "predicted": 263,
+    "f1": 0.31163287086446106,
+    "combined": 0.32748538011695905
+  },
+  {
+    "model": 4,
+    "suite": "raid_ood_domain_test",
+    "to_machine": 1,
+    "tp": 162,
+    "actual": 676,
+    "predicted": 268,
+    "f1": 0.3432203389830508,
+    "combined": 0.32748538011695905
+  },
+  {
+    "model": 4,
+    "suite": "mage_wild_test",
+    "to_machine": 0,
+    "tp": 54,
+    "actual": 911,
+    "predicted": 119,
+    "f1": 0.10485436893203884,
+    "combined": 0.12372138334145154
+  },
+  {
+    "model": 4,
+    "suite": "mage_wild_test",
+    "to_machine": 1,
+    "tp": 73,
+    "actual": 889,
+    "predicted": 134,
+    "f1": 0.14271749755620725,
+    "combined": 0.12372138334145154
+  },
+  {
+    "model": 4,
+    "suite": "seqxgpt_native_test",
+    "to_machine": 0,
+    "tp": 0,
+    "actual": 0,
+    "predicted": 157,
+    "f1": 0.0,
+    "combined": 0.03648068669527897
+  },
+  {
+    "model": 4,
+    "suite": "seqxgpt_native_test",
+    "to_machine": 1,
+    "tp": 17,
+    "actual": 600,
+    "predicted": 175,
+    "f1": 0.04387096774193548,
+    "combined": 0.03648068669527897
+  },
+  {
+    "model": 5,
+    "suite": "raid_indomain_test",
+    "to_machine": 0,
+    "tp": 86,
+    "actual": 823,
+    "predicted": 161,
+    "f1": 0.17479674796747968,
+    "combined": 0.187207488299532
+  },
+  {
+    "model": 5,
+    "suite": "raid_indomain_test",
+    "to_machine": 1,
+    "tp": 94,
+    "actual": 797,
+    "predicted": 142,
+    "f1": 0.20021299254526093,
+    "combined": 0.187207488299532
+  },
+  {
+    "model": 5,
+    "suite": "raid_adversarial_test",
+    "to_machine": 0,
+    "tp": 40,
+    "actual": 824,
+    "predicted": 74,
+    "f1": 0.08908685968819599,
+    "combined": 0.08309618668184406
+  },
+  {
+    "model": 5,
+    "suite": "raid_adversarial_test",
+    "to_machine": 1,
+    "tp": 33,
+    "actual": 796,
+    "predicted": 63,
+    "f1": 0.07683352735739232,
+    "combined": 0.08309618668184406
+  },
+  {
+    "model": 5,
+    "suite": "raid_ood_generator_test",
+    "to_machine": 0,
+    "tp": 19,
+    "actual": 682,
+    "predicted": 56,
+    "f1": 0.051490514905149054,
+    "combined": 0.07215793056501021
+  },
+  {
+    "model": 5,
+    "suite": "raid_ood_generator_test",
+    "to_machine": 1,
+    "tp": 34,
+    "actual": 668,
+    "predicted": 63,
+    "f1": 0.09302325581395349,
+    "combined": 0.07215793056501021
+  },
+  {
+    "model": 5,
+    "suite": "raid_ood_domain_test",
+    "to_machine": 0,
+    "tp": 39,
+    "actual": 674,
+    "predicted": 63,
+    "f1": 0.10583446404341927,
+    "combined": 0.10047522063815342
+  },
+  {
+    "model": 5,
+    "suite": "raid_ood_domain_test",
+    "to_machine": 1,
+    "tp": 35,
+    "actual": 676,
+    "predicted": 60,
+    "f1": 0.09510869565217392,
+    "combined": 0.10047522063815342
+  },
+  {
+    "model": 5,
+    "suite": "mage_wild_test",
+    "to_machine": 0,
+    "tp": 38,
+    "actual": 911,
+    "predicted": 70,
+    "f1": 0.07747196738022426,
+    "combined": 0.07293271700051361
+  },
+  {
+    "model": 5,
+    "suite": "mage_wild_test",
+    "to_machine": 1,
+    "tp": 33,
+    "actual": 889,
+    "predicted": 77,
+    "f1": 0.06832298136645963,
+    "combined": 0.07293271700051361
+  },
+  {
+    "model": 5,
+    "suite": "seqxgpt_native_test",
+    "to_machine": 0,
+    "tp": 0,
+    "actual": 0,
+    "predicted": 237,
+    "f1": 0.0,
+    "combined": 0.11633875106929
+  },
+  {
+    "model": 5,
+    "suite": "seqxgpt_native_test",
+    "to_machine": 1,
+    "tp": 68,
+    "actual": 600,
+    "predicted": 332,
+    "f1": 0.1459227467811159,
+    "combined": 0.11633875106929
+  },
+  {
+    "model": 6,
+    "suite": "raid_indomain_test",
+    "to_machine": 0,
+    "tp": 152,
+    "actual": 823,
+    "predicted": 241,
+    "f1": 0.2857142857142857,
+    "combined": 0.3090822634331907
+  },
+  {
+    "model": 6,
+    "suite": "raid_indomain_test",
+    "to_machine": 1,
+    "tp": 173,
+    "actual": 797,
+    "predicted": 242,
+    "f1": 0.33301251203079885,
+    "combined": 0.3090822634331907
+  },
+  {
+    "model": 6,
+    "suite": "raid_adversarial_test",
+    "to_machine": 0,
+    "tp": 138,
+    "actual": 824,
+    "predicted": 210,
+    "f1": 0.26692456479690524,
+    "combined": 0.2702970297029703
+  },
+  {
+    "model": 6,
+    "suite": "raid_adversarial_test",
+    "to_machine": 1,
+    "tp": 135,
+    "actual": 796,
+    "predicted": 190,
+    "f1": 0.2738336713995943,
+    "combined": 0.2702970297029703
+  },
+  {
+    "model": 6,
+    "suite": "raid_ood_generator_test",
+    "to_machine": 0,
+    "tp": 117,
+    "actual": 682,
+    "predicted": 192,
+    "f1": 0.26773455377574373,
+    "combined": 0.29347198151357595
+  },
+  {
+    "model": 6,
+    "suite": "raid_ood_generator_test",
+    "to_machine": 1,
+    "tp": 137,
+    "actual": 668,
+    "predicted": 189,
+    "f1": 0.31971995332555425,
+    "combined": 0.29347198151357595
+  },
+  {
+    "model": 6,
+    "suite": "raid_ood_domain_test",
+    "to_machine": 0,
+    "tp": 75,
+    "actual": 674,
+    "predicted": 124,
+    "f1": 0.18796992481203006,
+    "combined": 0.17647058823529413
+  },
+  {
+    "model": 6,
+    "suite": "raid_ood_domain_test",
+    "to_machine": 1,
+    "tp": 66,
+    "actual": 676,
+    "predicted": 124,
+    "f1": 0.165,
+    "combined": 0.17647058823529413
+  },
+  {
+    "model": 6,
+    "suite": "mage_wild_test",
+    "to_machine": 0,
+    "tp": 52,
+    "actual": 911,
+    "predicted": 139,
+    "f1": 0.09904761904761905,
+    "combined": 0.0935390549662488
+  },
+  {
+    "model": 6,
+    "suite": "mage_wild_test",
+    "to_machine": 1,
+    "tp": 45,
+    "actual": 889,
+    "predicted": 135,
+    "f1": 0.087890625,
+    "combined": 0.0935390549662488
+  },
+  {
+    "model": 6,
+    "suite": "seqxgpt_native_test",
+    "to_machine": 0,
+    "tp": 0,
+    "actual": 0,
+    "predicted": 228,
+    "f1": 0.0,
+    "combined": 0.13236627379873073
+  },
+  {
+    "model": 6,
+    "suite": "seqxgpt_native_test",
+    "to_machine": 1,
+    "tp": 73,
+    "actual": 600,
+    "predicted": 275,
+    "f1": 0.16685714285714287,
+    "combined": 0.13236627379873073
+  },
+  {
+    "model": 7,
+    "suite": "raid_indomain_test",
+    "to_machine": 0,
+    "tp": 198,
+    "actual": 823,
+    "predicted": 288,
+    "f1": 0.3564356435643564,
+    "combined": 0.36213991769547327
+  },
+  {
+    "model": 7,
+    "suite": "raid_indomain_test",
+    "to_machine": 1,
+    "tp": 198,
+    "actual": 797,
+    "predicted": 279,
+    "f1": 0.3680297397769517,
+    "combined": 0.36213991769547327
+  },
+  {
+    "model": 7,
+    "suite": "raid_adversarial_test",
+    "to_machine": 0,
+    "tp": 133,
+    "actual": 824,
+    "predicted": 193,
+    "f1": 0.2615535889872173,
+    "combined": 0.2628968253968254
+  },
+  {
+    "model": 7,
+    "suite": "raid_adversarial_test",
+    "to_machine": 1,
+    "tp": 132,
+    "actual": 796,
+    "predicted": 203,
+    "f1": 0.26426426426426425,
+    "combined": 0.2628968253968254
+  },
+  {
+    "model": 7,
+    "suite": "raid_ood_generator_test",
+    "to_machine": 0,
+    "tp": 111,
+    "actual": 682,
+    "predicted": 170,
+    "f1": 0.2605633802816901,
+    "combined": 0.2719812426729191
+  },
+  {
+    "model": 7,
+    "suite": "raid_ood_generator_test",
+    "to_machine": 1,
+    "tp": 121,
+    "actual": 668,
+    "predicted": 186,
+    "f1": 0.28337236533957844,
+    "combined": 0.2719812426729191
+  },
+  {
+    "model": 7,
+    "suite": "raid_ood_domain_test",
+    "to_machine": 0,
+    "tp": 72,
+    "actual": 674,
+    "predicted": 120,
+    "f1": 0.181360201511335,
+    "combined": 0.17884130982367757
+  },
+  {
+    "model": 7,
+    "suite": "raid_ood_domain_test",
+    "to_machine": 1,
+    "tp": 70,
+    "actual": 676,
+    "predicted": 118,
+    "f1": 0.17632241813602015,
+    "combined": 0.17884130982367757
+  },
+  {
+    "model": 7,
+    "suite": "mage_wild_test",
+    "to_machine": 0,
+    "tp": 46,
+    "actual": 911,
+    "predicted": 122,
+    "f1": 0.08906098741529525,
+    "combined": 0.08560311284046693
+  },
+  {
+    "model": 7,
+    "suite": "mage_wild_test",
+    "to_machine": 1,
+    "tp": 42,
+    "actual": 889,
+    "predicted": 134,
+    "f1": 0.08211143695014662,
+    "combined": 0.08560311284046693
+  },
+  {
+    "model": 7,
+    "suite": "seqxgpt_native_test",
+    "to_machine": 0,
+    "tp": 0,
+    "actual": 0,
+    "predicted": 142,
+    "f1": 0.0,
+    "combined": 0.05856832971800434
+  },
+  {
+    "model": 7,
+    "suite": "seqxgpt_native_test",
+    "to_machine": 1,
+    "tp": 27,
+    "actual": 600,
+    "predicted": 180,
+    "f1": 0.06923076923076923,
+    "combined": 0.05856832971800434
+  },
+  {
+    "model": 8,
+    "suite": "raid_indomain_test",
+    "to_machine": 0,
+    "tp": 263,
+    "actual": 823,
+    "predicted": 398,
+    "f1": 0.4307944307944308,
+    "combined": 0.45675902602854745
+  },
+  {
+    "model": 8,
+    "suite": "raid_indomain_test",
+    "to_machine": 1,
+    "tp": 281,
+    "actual": 797,
+    "predicted": 364,
+    "f1": 0.48406546080964685,
+    "combined": 0.45675902602854745
+  },
+  {
+    "model": 8,
+    "suite": "raid_adversarial_test",
+    "to_machine": 0,
+    "tp": 126,
+    "actual": 824,
+    "predicted": 223,
+    "f1": 0.24068767908309455,
+    "combined": 0.27759036144578314
+  },
+  {
+    "model": 8,
+    "suite": "raid_adversarial_test",
+    "to_machine": 1,
+    "tp": 162,
+    "actual": 796,
+    "predicted": 232,
+    "f1": 0.3151750972762646,
+    "combined": 0.27759036144578314
+  },
+  {
+    "model": 8,
+    "suite": "raid_ood_generator_test",
+    "to_machine": 0,
+    "tp": 114,
+    "actual": 682,
+    "predicted": 179,
+    "f1": 0.26480836236933797,
+    "combined": 0.29651162790697677
+  },
+  {
+    "model": 8,
+    "suite": "raid_ood_generator_test",
+    "to_machine": 1,
+    "tp": 141,
+    "actual": 668,
+    "predicted": 191,
+    "f1": 0.32828870779976715,
+    "combined": 0.29651162790697677
+  },
+  {
+    "model": 8,
+    "suite": "raid_ood_domain_test",
+    "to_machine": 0,
+    "tp": 106,
+    "actual": 674,
+    "predicted": 179,
+    "f1": 0.2485345838218054,
+    "combined": 0.2792321116928447
+  },
+  {
+    "model": 8,
+    "suite": "raid_ood_domain_test",
+    "to_machine": 1,
+    "tp": 134,
+    "actual": 676,
+    "predicted": 190,
+    "f1": 0.3094688221709007,
+    "combined": 0.2792321116928447
+  },
+  {
+    "model": 8,
+    "suite": "mage_wild_test",
+    "to_machine": 0,
+    "tp": 59,
+    "actual": 911,
+    "predicted": 162,
+    "f1": 0.10997204100652376,
+    "combined": 0.12833723653395784
+  },
+  {
+    "model": 8,
+    "suite": "mage_wild_test",
+    "to_machine": 1,
+    "tp": 78,
+    "actual": 889,
+    "predicted": 173,
+    "f1": 0.14689265536723164,
+    "combined": 0.12833723653395784
+  },
+  {
+    "model": 8,
+    "suite": "seqxgpt_native_test",
+    "to_machine": 0,
+    "tp": 0,
+    "actual": 0,
+    "predicted": 202,
+    "f1": 0.0,
+    "combined": 0.07540056550424128
+  },
+  {
+    "model": 8,
+    "suite": "seqxgpt_native_test",
+    "to_machine": 1,
+    "tp": 40,
+    "actual": 600,
+    "predicted": 259,
+    "f1": 0.09313154831199069,
+    "combined": 0.07540056550424128
+  },
+  {
+    "model": 9,
+    "suite": "raid_indomain_test",
+    "to_machine": 0,
+    "tp": 454,
+    "actual": 823,
+    "predicted": 646,
+    "f1": 0.6181075561606535,
+    "combined": 0.6590357266736039
+  },
+  {
+    "model": 9,
+    "suite": "raid_indomain_test",
+    "to_machine": 1,
+    "tp": 496,
+    "actual": 797,
+    "predicted": 617,
+    "f1": 0.7015558698727016,
+    "combined": 0.6590357266736039
+  },
+  {
+    "model": 9,
+    "suite": "raid_adversarial_test",
+    "to_machine": 0,
+    "tp": 293,
+    "actual": 824,
+    "predicted": 421,
+    "f1": 0.4706827309236948,
+    "combined": 0.48841934173100365
+  },
+  {
+    "model": 9,
+    "suite": "raid_adversarial_test",
+    "to_machine": 1,
+    "tp": 308,
+    "actual": 796,
+    "predicted": 420,
+    "f1": 0.506578947368421,
+    "combined": 0.48841934173100365
+  },
+  {
+    "model": 9,
+    "suite": "raid_ood_generator_test",
+    "to_machine": 0,
+    "tp": 186,
+    "actual": 682,
+    "predicted": 306,
+    "f1": 0.3765182186234818,
+    "combined": 0.40061162079510704
+  },
+  {
+    "model": 9,
+    "suite": "raid_ood_generator_test",
+    "to_machine": 1,
+    "tp": 207,
+    "actual": 668,
+    "predicted": 306,
+    "f1": 0.42505133470225875,
+    "combined": 0.40061162079510704
+  },
+  {
+    "model": 9,
+    "suite": "raid_ood_domain_test",
+    "to_machine": 0,
+    "tp": 191,
+    "actual": 674,
+    "predicted": 288,
+    "f1": 0.3970893970893971,
+    "combined": 0.42484342379958245
+  },
+  {
+    "model": 9,
+    "suite": "raid_ood_domain_test",
+    "to_machine": 1,
+    "tp": 216,
+    "actual": 676,
+    "predicted": 278,
+    "f1": 0.4528301886792453,
+    "combined": 0.42484342379958245
+  },
+  {
+    "model": 9,
+    "suite": "mage_wild_test",
+    "to_machine": 0,
+    "tp": 108,
+    "actual": 911,
+    "predicted": 183,
+    "f1": 0.19744058500914077,
+    "combined": 0.19218390804597701
+  },
+  {
+    "model": 9,
+    "suite": "mage_wild_test",
+    "to_machine": 1,
+    "tp": 101,
+    "actual": 889,
+    "predicted": 192,
+    "f1": 0.1868640148011101,
+    "combined": 0.19218390804597701
+  },
+  {
+    "model": 9,
+    "suite": "seqxgpt_native_test",
+    "to_machine": 0,
+    "tp": 0,
+    "actual": 0,
+    "predicted": 165,
+    "f1": 0.0,
+    "combined": 0.12770137524557956
+  },
+  {
+    "model": 9,
+    "suite": "seqxgpt_native_test",
+    "to_machine": 1,
+    "tp": 65,
+    "actual": 600,
+    "predicted": 253,
+    "f1": 0.15240328253223914,
+    "combined": 0.12770137524557956
+  },
+  {
+    "model": 10,
+    "suite": "raid_indomain_test",
+    "to_machine": 0,
+    "tp": 436,
+    "actual": 823,
+    "predicted": 609,
+    "f1": 0.6089385474860335,
+    "combined": 0.6488983653162758
+  },
+  {
+    "model": 10,
+    "suite": "raid_indomain_test",
+    "to_machine": 1,
+    "tp": 477,
+    "actual": 797,
+    "predicted": 585,
+    "f1": 0.6903039073806078,
+    "combined": 0.6488983653162758
+  },
+  {
+    "model": 10,
+    "suite": "raid_adversarial_test",
+    "to_machine": 0,
+    "tp": 265,
+    "actual": 824,
+    "predicted": 373,
+    "f1": 0.4427736006683375,
+    "combined": 0.45442984315387874
+  },
+  {
+    "model": 10,
+    "suite": "raid_adversarial_test",
+    "to_machine": 1,
+    "tp": 271,
+    "actual": 796,
+    "predicted": 366,
+    "f1": 0.4664371772805508,
+    "combined": 0.45442984315387874
+  },
+  {
+    "model": 10,
+    "suite": "raid_ood_generator_test",
+    "to_machine": 0,
+    "tp": 166,
+    "actual": 682,
+    "predicted": 268,
+    "f1": 0.3494736842105263,
+    "combined": 0.3739406779661017
+  },
+  {
+    "model": 10,
+    "suite": "raid_ood_generator_test",
+    "to_machine": 1,
+    "tp": 187,
+    "actual": 668,
+    "predicted": 270,
+    "f1": 0.39872068230277186,
+    "combined": 0.3739406779661017
+  },
+  {
+    "model": 10,
+    "suite": "raid_ood_domain_test",
+    "to_machine": 0,
+    "tp": 173,
+    "actual": 674,
+    "predicted": 262,
+    "f1": 0.3696581196581197,
+    "combined": 0.3989276139410188
+  },
+  {
+    "model": 10,
+    "suite": "raid_ood_domain_test",
+    "to_machine": 1,
+    "tp": 199,
+    "actual": 676,
+    "predicted": 253,
+    "f1": 0.4284176533907427,
+    "combined": 0.3989276139410188
+  },
+  {
+    "model": 10,
+    "suite": "mage_wild_test",
+    "to_machine": 0,
+    "tp": 94,
+    "actual": 911,
+    "predicted": 155,
+    "f1": 0.17636022514071295,
+    "combined": 0.17304964539007092
+  },
+  {
+    "model": 10,
+    "suite": "mage_wild_test",
+    "to_machine": 1,
+    "tp": 89,
+    "actual": 889,
+    "predicted": 160,
+    "f1": 0.16968541468064824,
+    "combined": 0.17304964539007092
+  },
+  {
+    "model": 10,
+    "suite": "seqxgpt_native_test",
+    "to_machine": 0,
+    "tp": 0,
+    "actual": 0,
+    "predicted": 130,
+    "f1": 0.0,
+    "combined": 0.12140575079872204
+  },
+  {
+    "model": 10,
+    "suite": "seqxgpt_native_test",
+    "to_machine": 1,
+    "tp": 57,
+    "actual": 600,
+    "predicted": 209,
+    "f1": 0.14091470951792337,
+    "combined": 0.12140575079872204
+  }
+]
