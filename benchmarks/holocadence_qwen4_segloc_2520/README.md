@@ -1,3 +1,5 @@
+> **Distribution note for v2.3.1.** This lightweight release includes evaluation code and results. Third-party full text is excluded.
+
 # HoloCadence-Qwen4-SegLoc-2520: Multi-Discipline Paragraph-Granularity AIGC Segment Localization Benchmark
 
 **Author**: Chenchen Wang (`ORCID: 0009-0005-4884-3861`, `wangchengzhi22@mails.ucas.ac.cn`)
@@ -33,53 +35,30 @@ Unlike prompt-only synthetic essay datasets or early RLHF outputs rich in lexica
 
 ---
 
-## Directory Layout (Zero Git-LFS Required; Every File `< 3.2 MB`)
+## Historical data access
 
-```text
-holocadence_qwen4_segloc_2520/
-├── README.md                                              # Dataset card, schema, quick-start & reference leaderboard
-├── SHA256SUMS.txt                                         # SHA-256 checksums for all 14 benchmark & result files
-├── evaluate_holocadence_segment_localization.py           # Standalone multi-core reproduction script
-├── data/
-│   ├── holocadence_qwen4_210_paired_manuscripts.jsonl     # Self-contained 210 paired (Pre-LLM Human + Qwen4) 8-para docs
-│   ├── holocadence_qwen4_2520_assembled_regimes.jsonl.gz  # Ready-to-score 2,520 full-text manuscripts + ground-truth labels
-│   ├── pre_llm_210_base_manuscripts.json                  # Raw 210 pre-LLM base manuscripts with provenance metadata
-│   └── qwen4_rewritten_paragraphs_1680.jsonl              # Raw 1,680 Qwen4-35B-A3B paragraph rewrites
-└── results/
-    ├── BENCHMARK_INTERPRETATION_REPORT.md                 # Full mechanistic analysis & localization findings
-    ├── HOLOCADENCE_SEGMENT_BENCH_RECEIPT.json             # Evaluation provenance & 5%-FPR threshold calibration receipt
-    ├── per_document_localization_scores.csv               # All 2,520 document & segment localization measurements
-    ├── table1_12regime_length_ratio_localization_summary.csv
-    ├── table2_window_preset_resolution_ablation.csv
-    ├── table3_haar_wavelet_switch_boundary_accuracy.csv
-    ├── table4_discipline_genre_stealth_stratified_localization.csv
-    └── table5_native_nonhuman_para_and_multipeak_ablation.csv
+`SHA256SUMS.txt` covers the current package. `SOURCE_DATA_SHA256.txt` lists the four historical inputs. Keep the compressed file intact. Verification returns JSON PASS and exits 0 only if all four SHA-256 digests agree. The evaluator repeats verification before loading models or scoring.
+
+From the SegLoc directory, point `--data-dir` at the four authorized historical files from the v2.3.0 / Zenodo archive. The default is `./data` beside the evaluator. Missing files or SHA-256 mismatches produce a JSON diagnostic and exit 2. The independent TIFS replay needs none of these files.
+
+```sh
+python -B evaluate_holocadence_segment_localization.py --data-dir /path/to/historical/data --check-manifest
+python -B evaluate_holocadence_segment_localization.py --data-dir /path/to/historical/data --workers 8 --out-subdir replay
 ```
 
----
-
-## Quick-Start Python Loader (`2,520` Ready-to-Evaluate Manuscripts)
+After verification you can also read the assembled records directly from the same directory.
 
 ```python
 import gzip
 import json
+from pathlib import Path
 
-with gzip.open("data/holocadence_qwen4_2520_assembled_regimes.jsonl.gz", "rt", encoding="utf-8") as fh:
+data = Path("/path/to/historical/data")
+with gzip.open(data / "holocadence_qwen4_2520_assembled_regimes.jsonl.gz", "rt", encoding="utf-8") as fh:
     for line in fh:
         item = json.loads(line)
-        # item["full_text"]: full 8-paragraph manuscript text
-        # item["paragraphs"]: list of 8 paragraph strings
-        # item["paragraph_labels"]: list of 8 binary ground-truth labels (0 = Pre-LLM Human, 1 = Qwen4-35B-A3B)
-        # item["discipline"], item["declared_genre"], item["regime"], item["topology"]
+        # full_text, paragraphs, paragraph_labels, discipline, declared_genre, regime, topology
 ```
-
-To reproduce all benchmark tables with `paper-ai-detector` (`v2.1.0+`):
-
-```bash
-python -B evaluate_holocadence_segment_localization.py --workers 8 --out-subdir results
-```
-
----
 
 ## Reference Leaderboard Highlights (`HoloCadence-1D` vs. Surface Lexical Watchlist)
 
